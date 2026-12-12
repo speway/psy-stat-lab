@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import CopyButton from "./CopyButton";
+import { useEffect, useState } from "react";
 
 export interface SPSSGuideItem {
   id: string;
@@ -548,8 +549,6 @@ print(f"Cronbach's alpha = {alpha:.3f}, 95% CI: {ci}")`,
 export default function SPSSGuides() {
   const [selectedId, setSelectedId] = useState<string>("independent-t");
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [copiedSyntax, setCopiedSyntax] = useState(false);
-  const [copiedPython, setCopiedPython] = useState(false);
 
   const filteredGuides =
     activeCategory === "all"
@@ -557,19 +556,20 @@ export default function SPSSGuides() {
       : spssGuides.filter((g) => g.category === activeCategory);
 
   const currentGuide =
-    spssGuides.find((g) => g.id === selectedId) ?? spssGuides[0];
+    filteredGuides.find((guide) => guide.id === selectedId) ?? filteredGuides[0];
 
-  const handleCopySyntax = () => {
-    navigator.clipboard.writeText(currentGuide.syntaxSPSS);
-    setCopiedSyntax(true);
-    setTimeout(() => setCopiedSyntax(false), 2000);
-  };
-
-  const handleCopyPython = () => {
-    navigator.clipboard.writeText(currentGuide.pythonSnippet);
-    setCopiedPython(true);
-    setTimeout(() => setCopiedPython(false), 2000);
-  };
+  useEffect(() => {
+    function openGuide() {
+      const id = window.location.hash.slice(1);
+      if (!spssGuides.some((guide) => guide.id === id)) return;
+      setActiveCategory("all");
+      setSelectedId(id);
+      document.getElementById("guide-detail")?.scrollIntoView();
+    }
+    openGuide();
+    window.addEventListener("hashchange", openGuide);
+    return () => window.removeEventListener("hashchange", openGuide);
+  }, []);
 
   return (
     <section className="spss-guides-root" id="guides">
@@ -590,7 +590,7 @@ export default function SPSSGuides() {
       {/* Category filters */}
       <div className="method-filter" role="group" aria-label="Фильтр руководств SPSS">
         {[
-          ["all", "Все гайды (7)"],
+          ["all", `Все гайды (${spssGuides.length})`],
           ["assumptions", "Нормальность"],
           ["means", "Сравнение средних"],
           ["nonparametric", "Непараметрика"],
@@ -603,6 +603,7 @@ export default function SPSSGuides() {
             key={val}
             type="button"
             className={activeCategory === val ? "active" : ""}
+            aria-pressed={activeCategory === val}
             onClick={() => setActiveCategory(val)}
           >
             {label}
@@ -618,8 +619,12 @@ export default function SPSSGuides() {
             <button
               key={guide.id}
               type="button"
-              className={selectedId === guide.id ? "selected" : ""}
-              onClick={() => setSelectedId(guide.id)}
+              className={currentGuide.id === guide.id ? "selected" : ""}
+              aria-pressed={currentGuide.id === guide.id}
+              onClick={() => {
+                setSelectedId(guide.id);
+                document.getElementById("guide-detail")?.focus();
+              }}
             >
               <span>{guide.short}</span>
               <strong>{guide.title}</strong>
@@ -629,7 +634,7 @@ export default function SPSSGuides() {
         </div>
 
         {/* Right Side: Detailed Guide Content */}
-        <article className="method-detail spss-detail-pane">
+        <article className="method-detail spss-detail-pane" id="guide-detail" tabIndex={-1}>
           <div className="method-detail-head">
             <span>{currentGuide.short}</span>
             <div>
@@ -642,7 +647,7 @@ export default function SPSSGuides() {
 
           {/* Psychology Context Alert */}
           <div className="guide-alert-box">
-            <span>🧠 ПСИХОЛОГИЧЕСКИЙ КОНТЕКСТ:</span>
+            <span>ПСИХОЛОГИЧЕСКИЙ КОНТЕКСТ:</span>
             <p>{currentGuide.psychologyContext}</p>
           </div>
 
@@ -669,11 +674,11 @@ export default function SPSSGuides() {
           </div>
 
           {/* Table Mockup with Interactive Tooltips */}
-          <div className="guide-section-block">
+          <div className="guide-section-block" id="guide-output">
             <h4 className="guide-subhead">АНАТОМИЯ ТАБЛИЦЫ ВЫВОДА SPSS: КУДА СМОТРЕТЬ</h4>
             <p className="table-note">{currentGuide.tableMockup.note}</p>
 
-            <div className="mockup-table-scroll">
+            <div className="mockup-table-scroll" role="region" aria-label="Результаты SPSS" tabIndex={0}>
               <table className="spss-output-mockup">
                 <thead>
                   <tr>
@@ -696,7 +701,7 @@ export default function SPSSGuides() {
                             <span>{cell}</span>
                             {isHighlighted && (
                               <span className="cell-hint-badge">
-                                👈 {row.highlightTooltip}
+                                {row.highlightTooltip}
                               </span>
                             )}
                           </td>
@@ -711,13 +716,12 @@ export default function SPSSGuides() {
 
           {/* Code Tabs: Syntax, Jamovi, Python */}
           <div className="guide-section-block">
-            <div className="code-header-row">
+            <div className="code-header-row" id="guide-code">
               <h4 className="guide-subhead">СИНТАКСИС SPSS ДЛЯ ВСТАВКИ:</h4>
-              <button type="button" className="copy-code-btn" onClick={handleCopySyntax}>
-                {copiedSyntax ? "Синтаксис скопирован ✓" : "Копировать синтаксис SPSS"}
-              </button>
+              <CopyButton key={currentGuide.id} className="copy-code-btn"
+                text={currentGuide.syntaxSPSS} label="Копировать SPSS" />
             </div>
-            <pre className="spss-syntax-code">
+            <pre className="spss-syntax-code" tabIndex={0} aria-label="Синтаксис SPSS">
               <code>{currentGuide.syntaxSPSS}</code>
             </pre>
 
@@ -729,11 +733,10 @@ export default function SPSSGuides() {
               <div className="alt-box python-box">
                 <div className="py-head">
                   <span>КОД НА PYTHON:</span>
-                  <button type="button" className="mini-copy-btn" onClick={handleCopyPython}>
-                    {copiedPython ? "Скопировано ✓" : "Копировать"}
-                  </button>
+                  <CopyButton key={currentGuide.id} className="mini-copy-btn"
+                    text={currentGuide.pythonSnippet} label="Копировать Python" />
                 </div>
-                <code>{currentGuide.pythonSnippet}</code>
+                <code tabIndex={0}>{currentGuide.pythonSnippet}</code>
               </div>
             </div>
           </div>

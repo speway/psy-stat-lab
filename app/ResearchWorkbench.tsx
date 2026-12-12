@@ -405,16 +405,21 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <h3>Сначала параметр.<br />Потом формулировка.</h3>
             <label>
               <span>ИССЛЕДОВАТЕЛЬСКИЙ ВОПРОС</span>
-              <select value={hypothesisKind} onChange={(event) => setHypothesisKind(event.target.value)}>
+              <select value={hypothesisKind} onChange={(event) => {
+                setHypothesisKind(event.target.value);
+                setDirection("two");
+              }}>
                 {Object.entries(hypothesisTemplates).map(([value, template]) => <option value={value} key={value}>{template.label}</option>)}
               </select>
             </label>
             <div className="direction-switch" role="group" aria-label="Направленность гипотезы">
               {([['two', 'Двусторонняя'], ['positive', 'Больше / +'], ['negative', 'Меньше / −']] as const).map(([value, label]) => (
-                <button type="button" key={value} className={direction === value ? "active" : ""} onClick={() => setDirection(value)} disabled={value !== "two" && !hypothesis.h1positive}>{label}</button>
+                <button type="button" key={value} aria-pressed={direction === value} className={direction === value ? "active" : ""} onClick={() => setDirection(value)} disabled={value !== "two" && !hypothesis.h1positive}>{label}</button>
               ))}
             </div>
-            <p className="direction-note">Одностороннюю гипотезу выбирают до просмотра данных и только при содержательном обосновании. «Так p красивее» — не обоснование.</p>
+            <p className="direction-note">{hypothesis.h1positive
+              ? "Выбирай направление до просмотра данных. Если важны отклонения в обе стороны, оставь двустороннюю гипотезу."
+              : "Для этого вопроса проверяем наличие различий или связи без заранее заданного направления."}</p>
           </div>
           <div className="hypothesis-builder-output" aria-live="polite">
             <span>ПРИМЕР ВОПРОСА</span><p className="research-question">{hypothesis.question}</p>
@@ -510,7 +515,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <label><span><b>Нелинейность данных</b><output>{curve}</output></span><input type="range" min="0" max="8" value={curve} onChange={(event) => setCurve(Number(event.target.value))} /></label>
             <label><span><b>Случайный шум</b><output>{regressionNoise}</output></span><input type="range" min="2" max="12" value={regressionNoise} onChange={(event) => setRegressionNoise(Number(event.target.value))} /></label>
             <label><span><b>Связь предикторов</b><output>{predictorCorrelation}%</output></span><input type="range" min="0" max="92" value={predictorCorrelation} onChange={(event) => setPredictorCorrelation(Number(event.target.value))} /></label>
-            <div className="model-toggle"><span><b>Модель</b><small>{quadratic ? "линейная + x²" : "только линейная"}</small></span><button type="button" className={quadratic ? "on" : ""} onClick={() => setQuadratic((value) => !value)}><i /></button></div>
+            <div className="model-toggle"><span><b>Модель</b><small>{quadratic ? "линейная + x²" : "только линейная"}</small></span><button type="button" aria-label="Добавить квадратичный член" aria-pressed={quadratic} className={quadratic ? "on" : ""} onClick={() => setQuadratic((value) => !value)}><i /></button></div>
             <div className={`vif-card ${regression.vif > 5 ? "warning" : ""}`}><span>VIF ПРЕДИКТОРОВ</span><strong>{display(regression.vif)}</strong><p>{regression.vif > 5 ? "Коэффициенты становятся нестабильнее. Проверь ДИ, структуру предикторов и теорию." : "Выраженной мультиколлинеарности в учебной модели нет."}</p></div>
           </aside>
           <div className="regression-stage">
@@ -534,8 +539,8 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
         </div>
         <div className="item-workbench">
           <div className="item-toolbar">
-            <div className="reverse-toggle"><span><b>Обратные пункты</b><small>{reverseScored ? "перекодированы: 1↔5, 2↔4" : "пока считаются как прямые"}</small></span><button type="button" className={reverseScored ? "on" : ""} onClick={() => setReverseScored((value) => !value)}><i /></button></div>
-            <div className="scale-type-switch"><button type="button" className={!binaryItems ? "active" : ""} onClick={() => setBinaryItems(false)}>Ликерт 1–5</button><button type="button" className={binaryItems ? "active" : ""} onClick={() => setBinaryItems(true)}>Дихотомия 0/1</button></div>
+            <div className="reverse-toggle"><span><b>Обратные пункты</b><small>{reverseScored ? "перекодированы: 1↔5, 2↔4" : "пока считаются как прямые"}</small></span><button type="button" aria-label="Перекодировать обратные пункты" aria-pressed={reverseScored} className={reverseScored ? "on" : ""} onClick={() => setReverseScored((value) => !value)}><i /></button></div>
+            <div className="scale-type-switch"><button type="button" aria-pressed={!binaryItems} className={!binaryItems ? "active" : ""} onClick={() => setBinaryItems(false)}>Ликерт 1–5</button><button type="button" aria-pressed={binaryItems} className={binaryItems ? "active" : ""} onClick={() => setBinaryItems(true)}>Дихотомия 0/1</button></div>
             <button className="restore-items" type="button" onClick={() => setExcludedItems([])}>Вернуть удалённые ↻</button>
           </div>
           <div className="reliability-summary">
@@ -565,7 +570,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
         <div className="frontier-grid">
           <article className="mds-lab">
             <div className="frontier-head"><span>MDS</span><div><h3>Многомерное шкалирование</h3><p>Ближе на карте — психологически похожее по исходным оценкам.</p></div></div>
-            <div className="mds-switch">{[1, 2, 3].map((dimension) => <button type="button" key={dimension} className={mdsDimensions === dimension ? "active" : ""} onClick={() => setMdsDimensions(dimension)}>{dimension}D</button>)}</div>
+            <div className="mds-switch">{[1, 2, 3].map((dimension) => <button type="button" key={dimension} aria-pressed={mdsDimensions === dimension} className={mdsDimensions === dimension ? "active" : ""} onClick={() => setMdsDimensions(dimension)}>{dimension}D</button>)}</div>
             <div className="mds-map" aria-label="Карта многомерного шкалирования">
               {[
                 ["Доверие", 29, 70], ["Близость", 20, 53], ["Поддержка", 40, 45], ["Контроль", 73, 58], ["Конфликт", 81, 27],
@@ -593,7 +598,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
           <p>Четыре коротких фрагмента вывода устроены как реальные учебные задания: выбери вывод, получи разбор и научись видеть нужную строку, а не первое попавшееся p.</p>
         </div>
         <div className="output-workbench">
-          <div className="output-task-tabs">{outputTasks.map((task, index) => <button type="button" key={task.title} className={outputIndex === index ? "active" : ""} onClick={() => { setOutputIndex(index); setOutputChoice(null); }}><span>0{index + 1}</span>{task.title}</button>)}</div>
+          <div className="output-task-tabs">{outputTasks.map((task, index) => <button type="button" key={task.title} aria-pressed={outputIndex === index} className={outputIndex === index ? "active" : ""} onClick={() => { setOutputIndex(index); setOutputChoice(null); }}><span>0{index + 1}</span>{task.title}</button>)}</div>
           <div className="output-screen">
             <div className="output-screen-head"><span>OUTPUT · УЧЕБНЫЙ ФРАГМЕНТ</span><i /><i /><i /></div>
             <h3>{outputTask.title}</h3><p>{outputTask.note}</p>
@@ -602,7 +607,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
           <div className="output-question">
             <span className="workbench-label">КАКОЙ ВЫВОД КОРРЕКТЕН?</span>
             <div>{outputTask.options.map((option, index) => <button type="button" key={option} className={outputChoice === null ? "" : index === outputTask.correct ? "correct" : outputChoice === index ? "wrong" : "muted"} onClick={() => outputChoice === null && setOutputChoice(index)} disabled={outputChoice !== null}><i>{String.fromCharCode(65 + index)}</i>{option}</button>)}</div>
-            {outputChoice !== null && <article className={outputChoice === outputTask.correct ? "success" : "error"}><b>{outputChoice === outputTask.correct ? "Верно." : "Не совсем."}</b><p>{outputTask.explanation}</p><button type="button" onClick={() => { setOutputIndex((outputIndex + 1) % outputTasks.length); setOutputChoice(null); }}>Следующий фрагмент →</button></article>}
+            {outputChoice !== null && <article role="status" className={outputChoice === outputTask.correct ? "success" : "error"}><b>{outputChoice === outputTask.correct ? "Верно." : "Не совсем."}</b><p>{outputTask.explanation}</p><button type="button" onClick={() => { setOutputIndex((outputIndex + 1) % outputTasks.length); setOutputChoice(null); }}>Следующий фрагмент →</button></article>}
           </div>
         </div>
         <div className="error-hunt-grid">

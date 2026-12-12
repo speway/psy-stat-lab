@@ -522,7 +522,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
   const [standardized, setStandardized] = useState(true);
 
   const filteredMethods = family === "all" ? methodCards : methodCards.filter((method) => method.family === family);
-  const selectedMethod = methodCards.find((method) => method.id === selectedMethodId) ?? methodCards[0];
+  const selectedMethod = filteredMethods.find((method) => method.id === selectedMethodId) ?? filteredMethods[0];
   const anova = useMemo(() => buildAnova(groupMeans, withinSd, groupN), [groupMeans, withinSd, groupN]);
 
   const z = (rawScore - normMean) / normSd;
@@ -598,7 +598,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
           ))}
         </div>
 
-        <div className="method-filter" role="group" aria-label="Фильтр статистических методов">
+        <div id="method-catalog" className="method-filter" role="group" aria-label="Фильтр статистических методов">
           {familyLabels.map(([value, label]) => (
             <button
               key={value}
@@ -619,7 +619,10 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
                 key={method.id}
                 type="button"
                 className={selectedMethod.id === method.id ? "selected" : ""}
-                onClick={() => setSelectedMethodId(method.id)}
+                onClick={() => {
+                  setSelectedMethodId(method.id);
+                  document.getElementById("method-detail")?.focus();
+                }}
                 aria-pressed={selectedMethod.id === method.id}
               >
                 <span>{method.short}</span>
@@ -629,7 +632,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
             ))}
           </div>
 
-          <article className="method-detail" aria-live="polite">
+          <article className="method-detail" id="method-detail" tabIndex={-1} aria-live="polite">
             <div className="method-detail-head">
               <span>{selectedMethod.short}</span>
               <div><small>ВЫБРАННЫЙ МЕТОД</small><h3>{selectedMethod.title}</h3></div>
@@ -818,8 +821,8 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
 
           <div className="factor-workbench">
             <div className="factor-options">
-              <div><span>СКОЛЬКО ФАКТОРОВ?</span>{([['parallel', 'Параллельный анализ'], ['eigen', 'λ > 1'], ['fixed', 'Задать вручную']] as const).map(([value, label]) => <button type="button" key={value} className={factorRule === value ? "active" : ""} onClick={() => setFactorRule(value)}>{label}</button>)}</div>
-              <div><span>ВРАЩЕНИЕ</span>{([['oblimin', 'Oblimin'], ['varimax', 'Varimax']] as const).map(([value, label]) => <button type="button" key={value} className={rotation === value ? "active" : ""} onClick={() => setRotation(value)}>{label}</button>)}</div>
+              <div><span>СКОЛЬКО ФАКТОРОВ?</span>{([['parallel', 'Параллельный анализ'], ['eigen', 'λ > 1'], ['fixed', 'Задать вручную']] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={factorRule === value} className={factorRule === value ? "active" : ""} onClick={() => setFactorRule(value)}>{label}</button>)}</div>
+              <div><span>ВРАЩЕНИЕ</span>{([['oblimin', 'Oblimin'], ['varimax', 'Varimax']] as const).map(([value, label]) => <button type="button" key={value} aria-pressed={rotation === value} className={rotation === value ? "active" : ""} onClick={() => setRotation(value)}>{label}</button>)}</div>
               {factorRule === "fixed" && <label><span>ФАКТОРОВ</span><input type="range" min="1" max="3" value={fixedFactors} onChange={(event) => setFixedFactors(Number(event.target.value))} aria-label="Заданное число факторов" /><output>{fixedFactors}</output></label>}
             </div>
 
@@ -866,7 +869,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
           <div className="cluster-workbench">
             <aside className="cluster-controls">
               <label><span><b>Число кластеров k</b><output>{clusterK}</output></span><input type="range" min="2" max="5" value={clusterK} onChange={(event) => setClusterK(Number(event.target.value))} /></label>
-              <div className="standardize-toggle"><span><b>Стандартизировать признаки</b><small>возраст и балл имеют разный масштаб</small></span><button type="button" className={standardized ? "on" : ""} onClick={() => setStandardized((value) => !value)} aria-pressed={standardized}><i /></button></div>
+              <div className="standardize-toggle"><span><b>Стандартизировать признаки</b><small>возраст и балл имеют разный масштаб</small></span><button type="button" className={standardized ? "on" : ""} onClick={() => setStandardized((value) => !value)} aria-label="Стандартизировать признаки" aria-pressed={standardized}><i /></button></div>
               <div className="cluster-metrics"><article><span>WCSS</span><strong>{clusterResult.wcss.toFixed(1).replace(".", ",")}</strong><small>компактность внутри</small></article><article><span>SILHOUETTE</span><strong>{clusterSilhouette.toFixed(2).replace(".", ",")}</strong><small>−1 … 1 · выше лучше</small></article></div>
               <div className="cluster-warning"><b>У кластеров нет обычной пары H₀/H₁.</b><p>Проверяют устойчивость решения, силуэт, чувствительность к масштабу и воспроизводимость на новой выборке.</p></div>
             </aside>
@@ -882,7 +885,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
               </div>
               <div className="elbow-panel">
                 <span>МЕТОД «ЛОКТЯ» · WCSS</span>
-                <div className="elbow-chart">{elbow.map((value, index) => <button type="button" key={index} className={clusterK === index + 1 ? "active" : ""} onClick={() => setClusterK(Math.max(2, index + 1))} disabled={index === 0}><i style={{ height: `${Math.max(7, (value / elbowMax) * 100)}%` }} /><b>{index + 1}</b></button>)}</div>
+                <div className="elbow-chart">{elbow.map((value, index) => <button type="button" key={index} aria-pressed={clusterK === index + 1} className={clusterK === index + 1 ? "active" : ""} onClick={() => setClusterK(Math.max(2, index + 1))} disabled={index === 0}><i style={{ height: `${Math.max(7, (value / elbowMax) * 100)}%` }} /><b>{index + 1}</b></button>)}</div>
                 <p>Ищи перегиб, но не объявляй его законом природы. Содержательная интерпретируемость и устойчивость важнее красивого локтя.</p>
               </div>
             </div>

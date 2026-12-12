@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import type { Section } from "./navigation";
+import CopyButton from "./CopyButton";
 import AdvancedLabs from "./AdvancedLabs";
 import ResearchWorkbench from "./ResearchWorkbench";
 import StatSandbox from "./StatSandbox";
@@ -355,77 +356,70 @@ function getCriterion(goal: string, design: string, scale: string) {
   };
 }
 
-export type StatLabView = "home" | "basics" | "sandbox" | "methods" | "guides" | "models" | "psychometrics" | "multivariate" | "practice";
+export type StatLabView = "home" | Section;
 
-const pageMeta: Record<Exclude<StatLabView, "home">, { index: string; kicker: string; title: string; lead: string; topics: string[] }> = {
+const pageMeta: Record<Exclude<StatLabView, "home">, { index: string; kicker: string; title: string; lead: string; topics: [string, string][] }> = {
   basics: {
     index: "РАЗДЕЛ 01",
     kicker: "ОСНОВЫ И ЛОГИКА ВЫБОРА",
     title: "Данные, распределения и выбор метода",
     lead: "Начни с устройства данных: посмотри на форму распределения, разброс и выбросы, а затем собери статистическое решение по дизайну исследования.",
-    topics: ["Описательная статистика", "Дисперсия и выбросы", "Дерево выбора критерия"],
+    topics: [["Распределение и выбросы", "laboratory"], ["Выбор критерия", "criterion"]],
   },
   sandbox: {
     index: "ИНТЕРАКТИВ",
-    kicker: "СТАТИСТИЧЕСКАЯ ПЕСОЧНИЦА",
-    title: "Дёргай за рычаги и ломай предпосылки",
-    lead: "Живой интерактивный полигон: сравнивай 2 выборки, двигай размер эффекта d Коэна, исследуй перекрытие кривых, внедряй точки-убийцы в регрессию и проводи психометрическую хирургию опросников.",
-    topics: ["Сравнение 2 выборок", "Мощность и Overlap d", "Корреляции и выбросы", "Хирургия опросников"],
+    kicker: "ПЯТЬ ЭКСПЕРИМЕНТОВ",
+    title: "Статистическая песочница",
+    lead: "Выбери эксперимент и меняй параметры. Графики и результаты тестов обновляются вместе с выборкой.",
+    topics: [],
   },
   methods: {
     index: "РАЗДЕЛ 02",
     kicker: "ГИПОТЕЗЫ И КРИТЕРИИ",
     title: "Формулируй точно, проверяй осмысленно",
     lead: "Справочник основных критериев с корректными H₀ и H₁, предпосылками, типичными ошибками и маршрутами в SPSS и jamovi.",
-    topics: ["Конструктор H₀ и H₁", "19 статистических методов", "Предпосылки и ловушки"],
+    topics: [["Правила проверки гипотез", "hypotheses"], ["Справочник критериев", "method-catalog"], ["Конструктор H₀ и H₁", "hypothesis-builder"], ["Гайды SPSS и jamovi", "guides"]],
   },
   guides: {
     index: "ПРАКТИКУМ SPSS",
     kicker: "ПОШАГОВЫЕ РУКОВОДСТВА",
     title: "От меню программы до вывода в диплом",
     lead: "Точные пошаговые маршруты со всеми флажками в SPSS и jamovi, интерактивная анатомия таблиц вывода, готовый синтаксис, код на Python и разбор типичных ошибок на защите.",
-    topics: ["Пошаговые меню SPSS", "Куда смотреть в таблицах", "Синтаксис и Python", "Ошибки на защите"],
+    topics: [["Выбор анализа", "guides"], ["Таблица результатов", "guide-output"], ["Синтаксис и Python", "guide-code"]],
   },
   models: {
     index: "РАЗДЕЛ 03",
     kicker: "ANOVA И СТАТИСТИЧЕСКИЕ МОДЕЛИ",
     title: "От сравнения средних к объясняющей модели",
     lead: "Исследуй однофакторный и двухфакторный ANOVA, категориальные связи и регрессию. Каждый параметр можно менять и сразу видеть последствия.",
-    topics: ["Одно- и двухфакторный ANOVA", "χ² и V Крамера", "Регрессия и остатки"],
+    topics: [["Однофакторный ANOVA", "anova"], ["Двухфакторный ANOVA", "factorial"], ["χ² и V Крамера", "contingency"], ["Регрессия и остатки", "regression"]],
   },
   psychometrics: {
     index: "РАЗДЕЛ 04",
     kicker: "ПСИХОМЕТРИКА И НОРМЫ",
     title: "От сырого балла к качеству измерения",
     lead: "Разберись со стандартизацией, обратными пунктами и внутренней согласованностью. Красивый коэффициент здесь никогда не заменяет смысл шкалы.",
-    topics: ["z, T и стэны", "α, ω и KR-20", "Анализ пунктов"],
+    topics: [["α Кронбаха", "psychometrics"], ["z, T и стэны", "scales"], ["Анализ пунктов", "item-analysis"]],
   },
   multivariate: {
     index: "РАЗДЕЛ 05",
     kicker: "МНОГОМЕРНЫЕ МЕТОДЫ",
     title: "Структуры, факторы и группы в данных",
     lead: "Продвинутый раздел без ритуального тумана: факторный и кластерный анализ, многомерное шкалирование и психофизические модели.",
-    topics: ["PCA и EFA", "Кластерный анализ", "MDS и психофизика"],
+    topics: [["PCA и EFA", "factor"], ["Кластерный анализ", "cluster"], ["MDS и психофизика", "mds"]],
   },
   practice: {
     index: "РАЗДЕЛ 06",
     kicker: "ПРАКТИКУМ И ИНТЕРПРЕТАЦИЯ",
     title: "Прочитай вывод и напиши нормальный результат",
     lead: "Решай исследовательские кейсы, учись читать таблицы SPSS и jamovi и собирай корректный черновик для отчёта без лишних обещаний данным.",
-    topics: ["16 исследовательских кейсов", "Чтение SPSS и jamovi", "Генератор отчёта"],
+    topics: [["Исследовательские кейсы", "trainer"], ["Чтение SPSS и jamovi", "output-reader"], ["Генератор отчёта", "report"]],
   },
 };
 
-const navigation: Array<{ view: Exclude<StatLabView, "home">; label: string; href: string }> = [
-  { view: "basics", label: "Основы", href: "/basics" },
-  { view: "sandbox", label: "Песочница", href: "/sandbox" },
-  { view: "methods", label: "Критерии", href: "/methods" },
-  { view: "guides", label: "Гайды SPSS", href: "/guides" },
-  { view: "models", label: "Модели", href: "/models" },
-  { view: "psychometrics", label: "Психометрика", href: "/psychometrics" },
-  { view: "multivariate", label: "Многомерные", href: "/multivariate" },
-  { view: "practice", label: "Практикум", href: "/practice" },
-];
+function focusPanel(node: HTMLDivElement | null) {
+  node?.focus();
+}
 
 export default function Home({ view = "home" }: { view?: StatLabView }) {
   const [n, setN] = useState(80);
@@ -446,7 +440,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
   const [statistic, setStatistic] = useState("284,0");
   const [pValue, setPValue] = useState("0,013");
   const [effect, setEffect] = useState("0,31");
-  const [copied, setCopied] = useState(false);
+  const answered = quizIndex + Number(quizChoice !== null);
 
   const sample = useMemo(
     () => buildSample(n, spread, skew, outliers, seed),
@@ -489,88 +483,59 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
   const currentPage = view === "home" ? null : pageMeta[view];
 
   return (
-    <main>
-      <header className="site-header">
-        <Link className="brand" href="/" aria-label="СтатЛаб — на главную">
-          <span className="brand-mark">Σ</span>
-          <span>
-            <strong>СТАТЛАБ</strong>
-            <small>психология × данные</small>
-          </span>
-        </Link>
-
-        <nav aria-label="Основная навигация">
-          {navigation.map((item) => (
-            <a className={view === item.view ? "active" : ""} href={item.href} key={item.view}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <a className="header-action" href="/practice">
-          Решать задачи <span aria-hidden="true">↗</span>
-        </a>
-      </header>
-
+    <main id="content" tabIndex={-1}>
       {currentPage && (
         <section className={`section-page-hero section-page-${view}`} id="top">
           <div className="section-page-grid" aria-hidden="true" />
           <div className="section-page-copy">
-            <Link className="section-breadcrumb" href="/">СтатЛаб <span>→</span> {currentPage.index}</Link>
-            <p className="section-page-kicker">{currentPage.kicker}</p>
+            <p className="section-page-kicker">{currentPage.index} · {currentPage.kicker}</p>
             <h1>{currentPage.title}</h1>
             <p className="section-page-lead">{currentPage.lead}</p>
           </div>
-          <aside className="section-page-topics" aria-label="Темы раздела">
-            <span>В ЭТОМ РАЗДЕЛЕ</span>
-            {currentPage.topics.map((topic, index) => (
-              <p key={topic}><i>0{index + 1}</i>{topic}</p>
-            ))}
-          </aside>
+          {currentPage.topics.length > 0 && (
+            <nav className="section-page-topics" aria-label="Темы раздела">
+              {currentPage.topics.map(([topic, id], index) => (
+                <a key={id} href={`#${id}`}><i>0{index + 1}</i>{topic}<span aria-hidden="true">↓</span></a>
+              ))}
+            </nav>
+          )}
         </section>
       )}
 
-      <section className="hero" id="top" hidden={view !== "home"}>
-        <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
-        <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
-        <div className="hero-grid" aria-hidden="true" />
-        <span className="hero-cross cross-one" aria-hidden="true">+</span>
-        <span className="hero-cross cross-two" aria-hidden="true">+</span>
-
-        <div className="hero-frame">
-          <div className="eyebrow">МАТЕМАТИЧЕСКИЕ МЕТОДЫ · ПСИХОДИАГНОСТИКА · ИССЛЕДОВАНИЯ</div>
-          <div className="hero-copy">
-            <p className="chapter">ЛАБОРАТОРИЯ / 01</p>
-            <h1>
-              СТАТИСТИКА,
-              <br />
-              КОТОРУЮ МОЖНО
-              <br />
-              <span>ПОТРОГАТЬ</span>
-            </h1>
-            <p className="hero-lead">
-              Учись на психологических данных: меняй выборку, ломай распределение,
-              выбирай критерий и сразу смотри, что произошло с результатом.
-            </p>
-            <div className="hero-actions">
-              <a className="primary-button" href="/basics">Начать эксперимент</a>
-              <a className="text-link" href="#how-it-works">Как это работает <span>↓</span></a>
+      {view === "home" && (
+        <section className="hero" id="top">
+          <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
+          <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
+          <div className="hero-grid" aria-hidden="true" />
+          <div className="hero-frame">
+            <div className="hero-copy">
+              <p className="chapter">ЛАБОРАТОРИЯ ДЛЯ ПСИХОЛОГОВ</p>
+              <h1>СТАТИСТИКА,<br />КОТОРУЮ МОЖНО<br /><span>ПОТРОГАТЬ</span></h1>
+              <p className="hero-lead">
+                Меняй выборку, сравнивай группы и учись выбирать критерий на примерах из психологии.
+              </p>
+              <div className="hero-actions">
+                <a className="primary-button" href="/basics">Начать с основ</a>
+                <a className="text-link" href="#modules">Все разделы ↓</a>
+              </div>
             </div>
+            <figure className="sample-preview">
+              <figcaption>Распределение баллов <span>n = {n}</span></figcaption>
+              <div className="preview-bars" role="img"
+                aria-label={`Частоты по интервалам от ${histogram.min} до ${histogram.max} баллов: ${histogram.counts.join(", ")}`}>
+                {histogram.counts.map((count, index) => (
+                  <i key={index} title={`Частота — ${count}`} style={{ height: `${count / histogram.peak * 100}%` }} />
+                ))}
+              </div>
+              <div className="preview-axis"><span>{histogram.min}</span><span>{(histogram.min + histogram.max) / 2}</span><span>{histogram.max}</span></div>
+              <p aria-live="polite">Среднее <b>{format(stats.mean)}</b> · Медиана <b>{format(stats.median)}</b></p>
+              <button type="button" onClick={() => setOutliers(outliers ? 0 : 1)}>
+                {outliers ? "− Убрать выброс" : "+ Добавить выброс"}
+              </button>
+            </figure>
           </div>
-
-          <div className="hero-symbol" aria-hidden="true">
-            <span>ψ</span>
-            <i className="symbol-dot dot-one" />
-            <i className="symbol-dot dot-two" />
-            <i className="symbol-dot dot-three" />
-          </div>
-
-          <div className="hero-proof">
-            <span className="proof-number">3</span>
-            <p><strong>уровня объяснения</strong><br />простыми словами · статистически · для отчёта</p>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="manifest" id="how-it-works" hidden={view !== "home"}>
         <p className="section-index">01 — ПРИНЦИП</p>
@@ -685,10 +650,10 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
                 <span className="live-dot" />
                 ГИСТОГРАММА · ОБНОВЛЯЕТСЯ В РЕАЛЬНОМ ВРЕМЕНИ
               </div>
-              <span>ШКАЛА 0–100</span>
+              <span>БАЛЛЫ</span>
             </div>
 
-            <div className="histogram" aria-label="Гистограмма распределения выборки">
+            <div className="histogram" role="img" aria-label={`Гистограмма от ${histogram.min} до ${histogram.max} баллов. Частоты: ${histogram.counts.join(", ")}`}>
               <div className="y-label">ЧАСТОТА</div>
               <div className="bars">
                 {histogram.counts.map((count, index) => (
@@ -873,10 +838,10 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             <p className="section-index">06.1 — ИССЛЕДОВАТЕЛЬСКИЕ КЕЙСЫ</p>
             <h2>ТЕПЕРЬ<br />ТВОЯ ОЧЕРЕДЬ</h2>
           </div>
-          <div className="trainer-progress">
-            <span>КЕЙС {Math.min(quizIndex + 1, quizCases.length)} / {quizCases.length}</span>
-            <div><i style={{ width: `${quizDone ? 100 : ((quizIndex + 1) / quizCases.length) * 100}%` }} /></div>
-            <small>{quizScore} правильных ответов</small>
+          <div className="trainer-progress" aria-live="polite">
+            <span>{quizDone ? "Серия завершена" : `Кейс ${quizIndex + 1} из ${quizCases.length}`}</span>
+            <progress aria-label="Решено задач" value={answered} max={quizCases.length} />
+            <small>Решено {answered} · Верно {quizScore}</small>
           </div>
         </div>
 
@@ -884,7 +849,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
           <div className="quiz-card">
             <div className="quiz-case">
               <span>{currentQuiz.tag}</span>
-              <h3>{currentQuiz.title}</h3>
+              <h3 tabIndex={-1} key={quizIndex} ref={(node) => { if (node && quizIndex > 0) node.focus(); }}>{currentQuiz.title}</h3>
               <p>{currentQuiz.text}</p>
               <div className="case-data">
                 <span>ЗАДАЧА</span>
@@ -923,8 +888,8 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
               })}
 
               {quizChoice !== null && (
-                <div className={`quiz-feedback ${quizChoice === currentQuiz.correct ? "success" : "error"}`}>
-                  <strong>{quizChoice === currentQuiz.correct ? "Точно." : "Здесь логика сломалась."}</strong>
+                <div tabIndex={-1} ref={focusPanel} className={`quiz-feedback ${quizChoice === currentQuiz.correct ? "success" : "error"}`}>
+                  <strong>{quizChoice === currentQuiz.correct ? "Верно" : `Правильный ответ — ${currentQuiz.options[currentQuiz.correct]}`}</strong>
                   <p>{currentQuiz.explanation}</p>
                   <button
                     type="button"
@@ -944,7 +909,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             </div>
           </div>
         ) : (
-          <div className="quiz-finish">
+          <div className="quiz-finish" tabIndex={-1} ref={focusPanel}>
             <span className="finish-score">{quizScore}/{quizCases.length}</span>
             <div>
               <p>СЕРИЯ ЗАВЕРШЕНА</p>
@@ -952,6 +917,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
               <button
                 type="button"
                 onClick={() => {
+                  document.getElementById("trainer")?.scrollIntoView();
                   setQuizIndex(0);
                   setQuizChoice(null);
                   setQuizScore(0);
@@ -1047,7 +1013,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
           <p className="section-index">06.3 — ИНТЕРПРЕТАЦИЯ</p>
           <h2>ИЗ ТАБЛИЦЫ<br />В НОРМАЛЬНЫЙ ТЕКСТ</h2>
           <p>
-            Подставь результат анализа и получи черновик на трёх уровнях. Не
+            Подставь результат анализа и получи черновик для отчёта. Не
             копируй вслепую: смысл переменных и направление эффекта всё ещё на тебе.
           </p>
         </div>
@@ -1093,20 +1059,9 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
           <div className="report-output" aria-live="polite">
             <div className="output-tabs">
               <span className="active">ДЛЯ РАБОТЫ</span>
-              <span>СТАТИСТИЧЕСКИ</span>
-              <span>ПРОСТЫМИ СЛОВАМИ</span>
             </div>
             <p>{reportText}</p>
-            <button
-              type="button"
-              onClick={async () => {
-                await navigator.clipboard.writeText(reportText);
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 1600);
-              }}
-            >
-              {copied ? "Скопировано ✓" : "Копировать черновик"}
-            </button>
+            <CopyButton text={reportText} label="Копировать черновик" />
           </div>
         </div>
       </section>

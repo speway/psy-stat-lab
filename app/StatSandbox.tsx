@@ -1,13 +1,12 @@
 "use client";
 
+import CopyButton from "./CopyButton";
 import { useState, useMemo, useId } from "react";
-import type { CSSProperties } from "react";
 import {
   seededRandom,
   normalCdf,
   normalPdf,
   studentTPValue,
-  regularizedBeta,
   computePowerMetrics,
   computeSampleStats,
   computeTwoSampleTests,
@@ -118,6 +117,13 @@ const PAIRED_SCENARIO_PRESETS: PairedScenarioPreset[] = [
 
 const scenarioPresets: ScenarioPreset[] = [
   {
+    id: "baseline", name: "Две группы по 35 человек",
+    description: "Разные средние и разброс, один выброс во второй группе.",
+    n1: 35, m1: 48, sd1: 8, skew1: 0, outliers1: 0,
+    n2: 35, m2: 54, sd2: 12, skew2: 0.4, outliers2: 1,
+    notes: "",
+  },
+  {
     id: "cbt-vs-waitlist",
     name: "КПТ депрессии vs Лист ожидания",
     description: "Шкала BDI-II (0-63). Клиническая группа КПТ показывает снижение баллов, нормальное распределение без выбросов.",
@@ -183,32 +189,40 @@ const scenarioPresets: ScenarioPreset[] = [
   },
 ];
 
-export default function StatSandbox({
-  initialTab = "dual",
-}: {
-  initialTab?: "dual" | "paired" | "power" | "correlation" | "psychometrics";
-} = {}) {
-  const [activeTab, setActiveTab] = useState<"dual" | "paired" | "power" | "correlation" | "psychometrics">(initialTab);
+const experiments = [
+  ["dual", "Независимые выборки"],
+  ["paired", "Парные измерения «до / после»"],
+  ["power", "Мощность и эффект"],
+  ["correlation", "Корреляция и выбросы"],
+  ["psychometrics", "Анализ шкалы"],
+] as const;
+
+type Experiment = (typeof experiments)[number][0];
+
+export default function StatSandbox({ initialTab = "dual" }: { initialTab?: Experiment } = {}) {
+  const [activeTab, setActiveTab] = useState<Experiment>(initialTab);
+  const [group, setGroup] = useState(1);
+  const [showResults, setShowResults] = useState(false);
 
   // --- TAB 1: DUAL SAMPLE STATE ---
-  const [n1, setN1] = useState(35);
-  const [m1, setM1] = useState(48);
-  const [sd1, setSd1] = useState(8);
-  const [skew1, setSkew1] = useState(0);
-  const [outliers1, setOutliers1] = useState(0);
+  const [n1, setN1] = useState(scenarioPresets[0].n1);
+  const [m1, setM1] = useState(scenarioPresets[0].m1);
+  const [sd1, setSd1] = useState(scenarioPresets[0].sd1);
+  const [skew1, setSkew1] = useState(scenarioPresets[0].skew1);
+  const [outliers1, setOutliers1] = useState(scenarioPresets[0].outliers1);
 
-  const [n2, setN2] = useState(35);
-  const [m2, setM2] = useState(54);
-  const [sd2, setSd2] = useState(12);
-  const [skew2, setSkew2] = useState(0.4);
-  const [outliers2, setOutliers2] = useState(1);
+  const [n2, setN2] = useState(scenarioPresets[0].n2);
+  const [m2, setM2] = useState(scenarioPresets[0].m2);
+  const [sd2, setSd2] = useState(scenarioPresets[0].sd2);
+  const [skew2, setSkew2] = useState(scenarioPresets[0].skew2);
+  const [outliers2, setOutliers2] = useState(scenarioPresets[0].outliers2);
 
   const [dualSeed, setDualSeed] = useState(42);
-  const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [activePreset, setActivePreset] = useState(scenarioPresets[0]);
 
   // Apply preset
   const applyPreset = (preset: ScenarioPreset) => {
-    setActivePreset(preset.id);
+    setActivePreset(preset);
     setN1(preset.n1);
     setM1(preset.m1);
     setSd1(preset.sd1);
@@ -220,7 +234,7 @@ export default function StatSandbox({
     setSd2(preset.sd2);
     setSkew2(preset.skew2);
     setOutliers2(preset.outliers2);
-    setDualSeed((s) => s + 1);
+    setDualSeed(42);
   };
 
   // Generate samples
@@ -261,9 +275,7 @@ export default function StatSandbox({
   };
 
   // Copy SPSS Syntax
-  const [spssCopied, setSpssCopied] = useState(false);
-  const copySpssSyntax = () => {
-    const syntax = `* Анализ двух независимых выборок в SPSS.
+  const dualSyntax = `* Анализ двух независимых выборок в SPSS.
 * 1. Проверка нормальности и описательные статистики:
 EXAMINE VARIABLES=value BY group
   /PLOT BOXPLOT STEMLEAF NPPLOT
@@ -281,32 +293,26 @@ T-TEST GROUPS=group(1 2)
 NPAR TESTS
   /M-W= value BY group(1 2)
   /MISSING ANALYSIS.`;
-    navigator.clipboard.writeText(syntax);
-    setSpssCopied(true);
-    setTimeout(() => setSpssCopied(false), 2000);
-  };
-
 
   // --- TAB: PAIRED SAMPLES LAB STATE ---
-  const [pairedN, setPairedN] = useState(30);
-  const [pairedMBase, setPairedMBase] = useState(52);
-  const [pairedMeanDiff, setPairedMeanDiff] = useState(-8.5);
-  const [pairedSdBase, setPairedSdBase] = useState(10);
-  const [pairedR, setPairedR] = useState(0.70);
+  const [pairedN, setPairedN] = useState(PAIRED_SCENARIO_PRESETS[0].n);
+  const [pairedMBase, setPairedMBase] = useState(PAIRED_SCENARIO_PRESETS[0].mBase);
+  const [pairedMeanDiff, setPairedMeanDiff] = useState(PAIRED_SCENARIO_PRESETS[0].meanDiff);
+  const [pairedSdBase, setPairedSdBase] = useState(PAIRED_SCENARIO_PRESETS[0].sdBase);
+  const [pairedR, setPairedR] = useState(PAIRED_SCENARIO_PRESETS[0].r);
   const [pairedConstantDiff, setPairedConstantDiff] = useState(false);
   const [pairedSeed, setPairedSeed] = useState(77);
-  const [activePairedPreset, setActivePairedPreset] = useState<string>("anxiety");
-  const [pairedSpssCopied, setPairedSpssCopied] = useState(false);
+  const [activePairedPreset, setActivePairedPreset] = useState(PAIRED_SCENARIO_PRESETS[0]);
 
   const applyPairedPreset = (preset: PairedScenarioPreset) => {
-    setActivePairedPreset(preset.id);
+    setActivePairedPreset(preset);
     setPairedN(preset.n);
     setPairedMBase(preset.mBase);
     setPairedMeanDiff(preset.meanDiff);
     setPairedSdBase(preset.sdBase);
     setPairedR(preset.r);
     setPairedConstantDiff(!!preset.constantDiff);
-    setPairedSeed((s) => s + 1);
+    setPairedSeed(77);
   };
 
   const pairedData = useMemo(() => {
@@ -340,8 +346,7 @@ NPAR TESTS
     document.body.removeChild(link);
   };
 
-  const handleCopyPairedSpss = () => {
-    const syntax = `* Анализ связанных выборок (парный t-критерий) в SPSS.
+  const pairedSyntax = `* Анализ связанных выборок (парный t-критерий) в SPSS.
 * 1. Описательные статистики, парная корреляция и парный t-тест:
 T-TEST PAIRS=Before WITH After (PAIRED)
   /CRITERIA=CI(.95)
@@ -351,10 +356,6 @@ T-TEST PAIRS=Before WITH After (PAIRED)
 NPAR TESTS
   /WILCOXON=Before WITH After (PAIRED)
   /MISSING ANALYSIS.`;
-    navigator.clipboard.writeText(syntax);
-    setPairedSpssCopied(true);
-    setTimeout(() => setPairedSpssCopied(false), 2000);
-  };
 
   // --- TAB 2: POWER & EFFECT SIZE STATE ---
   const [cohenDInput, setCohenDInput] = useState(0.5);
@@ -608,104 +609,77 @@ NPAR TESTS
 
   return (
     <section className="stat-sandbox-root" id="sandbox">
-      {/* Header */}
-      <div className="sandbox-header">
-        <div className="sandbox-badge">ИНТЕРАКТИВНЫЙ ПОЛИГОН · СТАТИСТИЧЕСКАЯ ПЕСОЧНИЦА</div>
-        <h2>
-          СТАТИСТИКА, КОТОРУЮ МОЖНО <span>ДЁРГАТЬ ЗА РЫЧАГИ</span>
-        </h2>
-        <p className="sandbox-lead">
-          Двигай ползунки, ломай нормальность, вводи выбросы и смотри, как на твоих глазах одни критерии
-          сохраняют надёжность, а другие начинают врать. Здесь разрешено всё, за что обычно ругают на экзамене.
-        </p>
-
-        {/* Tab switcher */}
-        <div className="sandbox-tabs" role="tablist" aria-label="Разделы песочницы">
-          <button
-            type="button"
-            className={activeTab === "dual" ? "active" : ""}
-            onClick={() => setActiveTab("dual")}
-            role="tab"
-            aria-selected={activeTab === "dual"}
-          >
-            <span>01</span> Сравнение 2 независимых выборок
+      <h2 className="sr-only">Эксперименты</h2>
+      <div className="sandbox-tabs" role="tablist" aria-label="Разделы песочницы">
+        {experiments.map(([id, label], index) => (
+          <button type="button" key={id} id={`experiment-${id}`} role="tab"
+            aria-selected={activeTab === id} aria-controls="experiment-panel"
+            tabIndex={activeTab === id ? 0 : -1}
+            className={activeTab === id ? "active" : ""}
+            onClick={() => { setActiveTab(id); setShowResults(false); }}
+            onKeyDown={(event) => {
+              const count = experiments.length;
+              const next = {
+                ArrowRight: (index + 1) % count, ArrowLeft: (index + count - 1) % count,
+                Home: 0, End: count - 1,
+              }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              document.getElementById(`experiment-${experiments[next][0]}`)?.focus();
+              setActiveTab(experiments[next][0]);
+              setShowResults(false);
+            }}>
+            <span aria-hidden="true">0{index + 1}</span>{label}
           </button>
-          <button
-            type="button"
-            className={activeTab === "paired" ? "active" : ""}
-            onClick={() => setActiveTab("paired")}
-            role="tab"
-            aria-selected={activeTab === "paired"}
-          >
-            <span>02</span> Парные измерения «до / после»
-          </button>
-          <button
-            type="button"
-            className={activeTab === "power" ? "active" : ""}
-            onClick={() => setActiveTab("power")}
-            role="tab"
-            aria-selected={activeTab === "power"}
-          >
-            <span>03</span> Мощность и размер эффекта (d)
-          </button>
-          <button
-            type="button"
-            className={activeTab === "correlation" ? "active" : ""}
-            onClick={() => setActiveTab("correlation")}
-            role="tab"
-            aria-selected={activeTab === "correlation"}
-          >
-            <span>04</span> Корреляции и точка-убийца
-          </button>
-          <button
-            type="button"
-            className={activeTab === "psychometrics" ? "active" : ""}
-            onClick={() => setActiveTab("psychometrics")}
-            role="tab"
-            aria-selected={activeTab === "psychometrics"}
-          >
-            <span>05</span> Психометрическая хирургия опросников
-          </button>
-        </div>
+        ))}
       </div>
+      <div role="tabpanel" id="experiment-panel" aria-labelledby={`experiment-${activeTab}`}
+        data-results={showResults} tabIndex={0}>
+        {(activeTab === "dual" || activeTab === "paired") && (
+          <div className="presets-bar">
+            <label>
+              Сценарий
+              <select value={activeTab === "dual" ? activePreset.id : activePairedPreset.id}
+                onChange={(event) => {
+                  const index = event.target.selectedIndex;
+                  if (activeTab === "dual") applyPreset(scenarioPresets[index]);
+                  else applyPairedPreset(PAIRED_SCENARIO_PRESETS[index]);
+                }}>
+                {(activeTab === "dual" ? scenarioPresets : PAIRED_SCENARIO_PRESETS).map((preset) => (
+                  <option key={preset.id} value={preset.id}>{preset.name}</option>
+                ))}
+              </select>
+            </label>
+            <button type="button" onClick={() => activeTab === "dual"
+              ? applyPreset(activePreset) : applyPairedPreset(activePairedPreset)}>
+              Сбросить параметры к пресету
+            </button>
+            <button type="button" onClick={() => activeTab === "dual"
+              ? setDualSeed((seed) => seed + 1) : setPairedSeed((seed) => seed + 1)}>
+              ↻ Новая выборка
+            </button>
+          </div>
+        )}
+        <div className="panel-switch" role="group" aria-label="Панель эксперимента">
+          <button type="button" aria-current={!showResults} onClick={() => setShowResults(false)}>Параметры</button>
+          <button type="button" aria-current={showResults} onClick={() => setShowResults(true)}>Результаты</button>
+        </div>
 
       {/* ======================================================== */}
       {/* TAB 1: DUAL SAMPLE & ASSUMPTIONS VIOLATION LAB          */}
       {/* ======================================================== */}
       {activeTab === "dual" && (
         <div className="sandbox-panel">
-          {/* Presets row */}
-          <div className="presets-bar">
-            <span className="presets-label">ПСИХОЛОГИЧЕСКИЕ СЦЕНАРИИ:</span>
-            <div className="presets-list">
-              {scenarioPresets.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className={`preset-btn ${activePreset === preset.id ? "active" : ""}`}
-                  onClick={() => applyPreset(preset)}
-                >
-                  {preset.name}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="preset-btn rand-btn"
-                onClick={() => {
-                  setActivePreset(null);
-                  setDualSeed((s) => s + 1);
-                }}
-              >
-                ↻ Случайная генерация
-              </button>
-            </div>
-          </div>
-
           <div className="sandbox-grid dual-sample-grid">
             {/* Left Column: Sliders for both groups */}
             <div className="controls-column">
-              {/* Group 1 */}
-              <div className="sample-control-card group-1-card">
+              <div className="group-switch" role="group" aria-label="Настраиваемая группа">
+                {[1, 2].map((value) => (
+                  <button type="button" key={value} aria-current={group === value}
+                    onClick={() => setGroup(value)}>Группа {value}</button>
+                ))}
+              </div>
+              <div className="sample-control-card group-1-card" hidden={group !== 1}>
                 <div className="card-header">
                   <span className="group-badge group-1-badge">ГРУППА 1 (Контроль)</span>
                   <small>M={fmt(stats1.mean)}, s={fmt(stats1.sd)}</small>
@@ -720,7 +694,7 @@ NPAR TESTS
                       type="range"
                       min={10}
                       max={120}
-                      step={5}
+                      step={1}
                       value={n1}
                       onChange={(e) => setN1(Number(e.target.value))}
                     />
@@ -732,9 +706,9 @@ NPAR TESTS
                     </div>
                     <input
                       type="range"
-                      min={20}
-                      max={80}
-                      step={1}
+                      min={10}
+                      max={activePreset.id === "reaction-time" ? 500 : 80}
+                      step={0.1}
                       value={m1}
                       onChange={(e) => setM1(Number(e.target.value))}
                     />
@@ -747,8 +721,8 @@ NPAR TESTS
                     <input
                       type="range"
                       min={3}
-                      max={25}
-                      step={1}
+                      max={activePreset.id === "reaction-time" ? 100 : 25}
+                      step={0.1}
                       value={sd1}
                       onChange={(e) => setSd1(Number(e.target.value))}
                     />
@@ -785,7 +759,7 @@ NPAR TESTS
               </div>
 
               {/* Group 2 */}
-              <div className="sample-control-card group-2-card">
+              <div className="sample-control-card group-2-card" hidden={group !== 2}>
                 <div className="card-header">
                   <span className="group-badge group-2-badge">ГРУППА 2 (Эксперимент)</span>
                   <small>M={fmt(stats2.mean)}, s={fmt(stats2.sd)}</small>
@@ -800,7 +774,7 @@ NPAR TESTS
                       type="range"
                       min={10}
                       max={120}
-                      step={5}
+                      step={1}
                       value={n2}
                       onChange={(e) => setN2(Number(e.target.value))}
                     />
@@ -812,9 +786,9 @@ NPAR TESTS
                     </div>
                     <input
                       type="range"
-                      min={20}
-                      max={80}
-                      step={1}
+                      min={10}
+                      max={activePreset.id === "reaction-time" ? 500 : 80}
+                      step={0.1}
                       value={m2}
                       onChange={(e) => setM2(Number(e.target.value))}
                     />
@@ -827,8 +801,8 @@ NPAR TESTS
                     <input
                       type="range"
                       min={3}
-                      max={25}
-                      step={1}
+                      max={activePreset.id === "reaction-time" ? 100 : 25}
+                      step={0.1}
                       value={sd2}
                       onChange={(e) => setSd2(Number(e.target.value))}
                     />
@@ -867,11 +841,9 @@ NPAR TESTS
               {/* Action Buttons */}
               <div className="card-actions">
                 <button type="button" className="action-btn" onClick={handleExportCsv}>
-                  📥 Экспорт данных (CSV)
+                  Экспорт данных (CSV)
                 </button>
-                <button type="button" className="action-btn" onClick={copySpssSyntax}>
-                  {spssCopied ? "Синтаксис скопирован ✓" : "📋 Скопировать синтаксис SPSS"}
-                </button>
+                <CopyButton className="action-btn" text={dualSyntax} label="Копировать синтаксис SPSS" />
               </div>
             </div>
 
@@ -882,13 +854,13 @@ NPAR TESTS
                 <div className="visual-card-title">
                   <span>ФОРМА РАСПРЕДЕЛЕНИЙ И СРАВНЕНИЕ ПЛОТНОСТЕЙ</span>
                   <div className="legend-items">
-                    <span className="legend-g1">■ Группа 1</span>
-                    <span className="legend-g2">■ Группа 2</span>
+                    <span className="legend-g1">Группа 1 · M₁ = {fmt(stats1.mean, 1)}</span>
+                    <span className="legend-g2">Группа 2 · M₂ = {fmt(stats2.mean, 1)}</span>
                   </div>
                 </div>
 
                 <div className="density-chart-container">
-                  <svg viewBox="0 0 600 200" className="density-svg" preserveAspectRatio="none">
+                  <svg viewBox="0 0 600 200" className="density-svg" role="img" aria-label="Распределения двух групп и линии средних">
                     <defs>
                       <linearGradient id={`grad1-${uniqueId}`} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#524ba7" stopOpacity="0.45" />
@@ -938,12 +910,6 @@ NPAR TESTS
                           {/* Mean tick lines */}
                           <line x1={meanX1} y1="20" x2={meanX1} y2="180" stroke="#524ba7" strokeWidth="2" strokeDasharray="4 2" />
                           <line x1={meanX2} y1="20" x2={meanX2} y2="180" stroke="#e9b44c" strokeWidth="2" strokeDasharray="4 2" />
-                          <text x={meanX1 - 18} y="18" fill="#524ba7" fontSize="10" fontWeight="bold">
-                            M₁={fmt(stats1.mean, 1)}
-                          </text>
-                          <text x={meanX2 - 18} y="18" fill="#e9b44c" fontSize="10" fontWeight="bold">
-                            M₂={fmt(stats2.mean, 1)}
-                          </text>
                         </>
                       );
                     })()}
@@ -1016,7 +982,7 @@ NPAR TESTS
                   <small>Разность средних ΔM = {fmt(testResults.meanDiff)}</small>
                 </div>
 
-                <div className="battle-table-wrapper">
+                <div className="battle-table-wrapper" tabIndex={0} role="region" aria-label="Сравнение критериев">
                   <table className="battle-table">
                     <thead>
                       <tr>
@@ -1152,30 +1118,6 @@ NPAR TESTS
       {/* ======================================================== */}
       {activeTab === "paired" && (
         <div className="sandbox-panel">
-          {/* Presets row */}
-          <div className="presets-bar">
-            <span className="presets-label">УЧЕБНЫЕ СЦЕНАРИИ «ДО / ПОСЛЕ»:</span>
-            <div className="presets-list">
-              {PAIRED_SCENARIO_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className={`preset-btn ${activePairedPreset === preset.id ? "active" : ""}`}
-                  onClick={() => applyPairedPreset(preset)}
-                >
-                  {preset.name}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="preset-btn rand-btn"
-                onClick={() => setPairedSeed((s) => s + 1)}
-              >
-                ↻ Случайная генерация
-              </button>
-            </div>
-          </div>
-
           <div className="sandbox-grid paired-sample-grid">
             {/* Left Controls column */}
             <div className="controls-column">
@@ -1197,10 +1139,7 @@ NPAR TESTS
                       max={100}
                       step={5}
                       value={pairedN}
-                      onChange={(e) => {
-                        setPairedN(Number(e.target.value));
-                        setActivePairedPreset("custom");
-                      }}
+                      onChange={(e) => setPairedN(Number(e.target.value))}
                     />
                     <small>Каждый участник измеряется дважды: «До» и «После»</small>
                   </label>
@@ -1212,14 +1151,11 @@ NPAR TESTS
                     </div>
                     <input
                       type="range"
-                      min={-25}
-                      max={25}
+                      min={-50}
+                      max={50}
                       step={0.5}
                       value={pairedMeanDiff}
-                      onChange={(e) => {
-                        setPairedMeanDiff(Number(e.target.value));
-                        setActivePairedPreset("custom");
-                      }}
+                      onChange={(e) => setPairedMeanDiff(Number(e.target.value))}
                     />
                     <small>Отрицательный сдвиг — снижение (напр., симптомов), положительный — прирост</small>
                   </label>
@@ -1233,12 +1169,9 @@ NPAR TESTS
                       type="range"
                       min={20}
                       max={500}
-                      step={5}
+                      step={1}
                       value={pairedMBase}
-                      onChange={(e) => {
-                        setPairedMBase(Number(e.target.value));
-                        setActivePairedPreset("custom");
-                      }}
+                      onChange={(e) => setPairedMBase(Number(e.target.value))}
                     />
                     <small>Исходный уровень шкалы до воздействия</small>
                   </label>
@@ -1254,10 +1187,7 @@ NPAR TESTS
                       max={60}
                       step={1}
                       value={pairedSdBase}
-                      onChange={(e) => {
-                        setPairedSdBase(Number(e.target.value));
-                        setActivePairedPreset("custom");
-                      }}
+                      onChange={(e) => setPairedSdBase(Number(e.target.value))}
                     />
                     <small>Межиндивидуальные различия в генеральной совокупности</small>
                   </label>
@@ -1271,12 +1201,9 @@ NPAR TESTS
                       type="range"
                       min={-0.5}
                       max={0.95}
-                      step={0.05}
+                      step={0.01}
                       value={pairedR}
-                      onChange={(e) => {
-                        setPairedR(Number(e.target.value));
-                        setActivePairedPreset("custom");
-                      }}
+                      onChange={(e) => setPairedR(Number(e.target.value))}
                     />
                     <small>Высокий r устраняет индивидуальный шум и снижает SE разностей</small>
                   </label>
@@ -1285,10 +1212,7 @@ NPAR TESTS
                     <input
                       type="checkbox"
                       checked={pairedConstantDiff}
-                      onChange={(e) => {
-                        setPairedConstantDiff(e.target.checked);
-                        setActivePairedPreset("custom");
-                      }}
+                      onChange={(e) => setPairedConstantDiff(e.target.checked)}
                     />
                     <span>Нулевой разброс разностей (s_D = 0, все сдвинулись строго одинаково)</span>
                   </label>
@@ -1298,11 +1222,9 @@ NPAR TESTS
               {/* Actions card */}
               <div className="card-actions">
                 <button type="button" className="action-btn" onClick={handleExportPairedCsv}>
-                  📥 Экспорт парной выборки (CSV)
+                  Экспорт парной выборки (CSV)
                 </button>
-                <button type="button" className="action-btn" onClick={handleCopyPairedSpss}>
-                  {pairedSpssCopied ? "✓ Синтаксис SPSS скопирован!" : "📋 Скопировать синтаксис SPSS для парного t"}
-                </button>
+                <CopyButton className="action-btn" text={pairedSyntax} label="Копировать синтаксис SPSS" />
                 <a href="/guides#paired-t" className="action-btn spss-guide-btn">
                   📖 Перейти к гайду SPSS: парный t-тест →
                 </a>
@@ -1321,7 +1243,7 @@ NPAR TESTS
                   <span className="badge badge-simulated">МОДЕЛИРОВАННЫЕ ДАННЫЕ</span>
                 </div>
 
-                <div className="chart-wrapper">
+                <div className="chart-wrapper" tabIndex={0} role="region" aria-label="График парных измерений">
                   {(() => {
                     const allVals = pairedData.flatMap((p) => [p.before, p.after]);
                     const minV = Math.min(...allVals);
@@ -1343,10 +1265,10 @@ NPAR TESTS
                         <line x1={xAfter} y1={25} x2={xAfter} y2={255} stroke="var(--line)" strokeWidth={2} />
 
                         {/* Axis Labels */}
-                        <text x={xBefore} y={18} textAnchor="middle" fill="var(--ink)" fontSize={11} fontWeight="bold">
+                        <text x={xBefore} y={18} textAnchor="middle" fill="var(--ink)" fontSize={14} fontWeight="bold">
                           ДО ЗАМЕРА
                         </text>
-                        <text x={xAfter} y={18} textAnchor="middle" fill="var(--ink)" fontSize={11} fontWeight="bold">
+                        <text x={xAfter} y={18} textAnchor="middle" fill="var(--ink)" fontSize={14} fontWeight="bold">
                           ПОСЛЕ ЗАМЕРА
                         </text>
 
@@ -1404,7 +1326,7 @@ NPAR TESTS
                           y={yScale(pairedResults.meanBefore) + 4}
                           textAnchor="end"
                           fill="#b23a48"
-                          fontSize={11}
+                          fontSize={14}
                           fontWeight="bold"
                         >
                           M₁ = {fmt(pairedResults.meanBefore, 1)}
@@ -1414,7 +1336,7 @@ NPAR TESTS
                           y={yScale(pairedResults.meanAfter) + 4}
                           textAnchor="start"
                           fill="#b23a48"
-                          fontSize={11}
+                          fontSize={14}
                           fontWeight="bold"
                         >
                           M₂ = {fmt(pairedResults.meanAfter, 1)}
@@ -1423,7 +1345,7 @@ NPAR TESTS
                         {/* Delta indicator */}
                         <g transform={`translate(300, ${yScale((pairedResults.meanBefore + pairedResults.meanAfter) / 2) - 14})`}>
                           <rect x={-45} y={-10} width={90} height={20} rx={10} fill="#b23a48" />
-                          <text x={0} y={4} textAnchor="middle" fill="#fff" fontSize={10} fontWeight="bold">
+                          <text x={0} y={4} textAnchor="middle" fill="#fff" fontSize={14} fontWeight="bold">
                             Δ = {fmt(pairedResults.meanDiff, 1)}
                           </text>
                         </g>
@@ -1457,7 +1379,7 @@ NPAR TESTS
                   </div>
                 </div>
 
-                <div className="chart-wrapper">
+                <div className="chart-wrapper" tabIndex={0} role="region" aria-label="График парных измерений">
                   {(() => {
                     const diffs = pairedData.map((p) => p.diff);
                     const ciLow = pairedResults.ciLower ?? 0;
@@ -1477,7 +1399,7 @@ NPAR TESTS
                       >
                         {/* H0 Zero Reference Line */}
                         <line x1={40} y1={zeroY} x2={560} y2={zeroY} stroke="#dc2626" strokeDasharray="4 4" strokeWidth={1.5} />
-                        <text x={45} y={zeroY - 6} fill="#dc2626" fontSize={10} fontWeight="bold">
+                        <text x={45} y={zeroY - 6} fill="#dc2626" fontSize={14} fontWeight="bold">
                           H₀: Δ = 0 (нулевой эффект)
                         </text>
 
@@ -1488,7 +1410,7 @@ NPAR TESTS
                           const color = p.diff < -0.1 ? "#524ba7" : p.diff > 0.1 ? "#e9b44c" : "#94a3b8";
                           return <circle key={p.id} cx={x} cy={y} r={3.5} fill={color} opacity={0.65} />;
                         })}
-                        <text x={160} y={202} textAnchor="middle" fill="var(--muted)" fontSize={10}>
+                        <text x={160} y={202} textAnchor="middle" fill="var(--muted)" fontSize={14}>
                           Индивидуальные разности Dᵢ (n = {pairedN})
                         </text>
 
@@ -1532,28 +1454,28 @@ NPAR TESTS
                               x={465}
                               y={yScaleD(pairedResults.meanDiff) + 4}
                               fill="#524ba7"
-                              fontSize={10}
+                              fontSize={14}
                               fontWeight="bold"
                             >
                               ΔM = {fmt(pairedResults.meanDiff, 2)}
                             </text>
                             <text
                               x={465}
-                              y={yScaleD(pairedResults.ciUpper) + 4}
+                              y={Math.min(yScaleD(pairedResults.ciUpper), yScaleD(pairedResults.meanDiff) - 18) + 4}
                               fill="var(--ink)"
-                              fontSize={9}
+                              fontSize={14}
                             >
                               ВГ: {fmt(pairedResults.ciUpper, 2)}
                             </text>
                             <text
                               x={465}
-                              y={yScaleD(pairedResults.ciLower) + 4}
+                              y={Math.max(yScaleD(pairedResults.ciLower), yScaleD(pairedResults.meanDiff) + 18) + 4}
                               fill="var(--ink)"
-                              fontSize={9}
+                              fontSize={14}
                             >
                               НГ: {fmt(pairedResults.ciLower, 2)}
                             </text>
-                            <text x={440} y={202} textAnchor="middle" fill="var(--muted)" fontSize={10}>
+                            <text x={440} y={202} textAnchor="middle" fill="var(--muted)" fontSize={14}>
                               95% ДИ среднего изменения
                             </text>
                           </g>
@@ -1571,7 +1493,7 @@ NPAR TESTS
                   <small>Выигрыш мощности за счёт контроля межиндивидуальной вариативности</small>
                 </div>
 
-                <div className="battle-table-wrapper">
+                <div className="battle-table-wrapper" tabIndex={0} role="region" aria-label="Сравнение критериев">
                   <table className="battle-table">
                     <thead>
                       <tr>
@@ -1854,7 +1776,7 @@ NPAR TESTS
                 </div>
 
                 <div className="overlap-svg-container">
-                  <svg viewBox="0 0 600 220" className="overlap-svg">
+                  <svg viewBox="0 0 600 220" className="overlap-svg" role="img" aria-label="Перекрытие распределений двух групп">
                     <defs>
                       <linearGradient id={`powerGrad1-${uniqueId}`} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#524ba7" stopOpacity="0.5" />
@@ -1896,10 +1818,10 @@ NPAR TESTS
                           <path d={d2} fill={`url(#powerGrad2-${uniqueId})`} stroke="#38a9a0" strokeWidth="2.5" />
                           <line x1={center1} y1="40" x2={center1} y2="200" stroke="#524ba7" strokeDasharray="3 3" />
                           <line x1={center2} y1="40" x2={center2} y2="200" stroke="#38a9a0" strokeDasharray="3 3" />
-                          <text x={center1 - 25} y="34" fill="#524ba7" fontSize="11" fontWeight="bold">
+                          <text x={center1 - 8} textAnchor="end" y="32" fill="#524ba7" fontSize={14} fontWeight="bold">
                             Контроль
                           </text>
-                          <text x={center2 - 32} y="34" fill="#38a9a0" fontSize="11" fontWeight="bold">
+                          <text x={center2 + 8} y="32" fill="#15675e" fontSize={14} fontWeight="bold">
                             Воздействие
                           </text>
                         </>
@@ -2107,7 +2029,7 @@ NPAR TESTS
                 </div>
 
                 <div className="scatter-container">
-                  <svg viewBox="0 0 500 320" className="scatter-svg">
+                  <svg viewBox="0 0 500 320" className="scatter-svg" role="img" aria-label="Связь двух признаков и линия регрессии">
                     {/* Axes */}
                     <line x1="40" y1="160" x2="480" y2="160" stroke="#ddd" strokeWidth="1" />
                     <line x1="260" y1="20" x2="260" y2="300" stroke="#ddd" strokeWidth="1" />
@@ -2144,7 +2066,7 @@ NPAR TESTS
                                 <g key={idx}>
                                   <circle cx={sx} cy={sy} r="9" fill="#c74b35" opacity="0.3" />
                                   <circle cx={sx} cy={sy} r="6" fill="#c74b35" stroke="#fff" strokeWidth="2" />
-                                  <text x={sx + 10} y={sy + 4} fill="#c74b35" fontSize="11" fontWeight="bold">
+                                  <text x={sx > 350 ? sx - 10 : sx + 10} textAnchor={sx > 350 ? "end" : "start"} y={sy + 4} fill="#c74b35" fontSize={14} fontWeight="bold">
                                     Выброс
                                   </text>
                                 </g>
@@ -2232,7 +2154,7 @@ NPAR TESTS
                   </label>
                 </div>
 
-                <div className="items-table-scroll">
+                <div className="items-table-scroll" tabIndex={0} role="region" aria-label="Пункты шкалы">
                   <table className="items-table">
                     <thead>
                       <tr>
@@ -2248,6 +2170,7 @@ NPAR TESTS
                           <td>
                             <input
                               type="checkbox"
+                              aria-label={`Включить пункт ${item.id}`}
                               checked={item.active}
                               onChange={(e) =>
                                 setScaleItemsList((list) =>
@@ -2265,6 +2188,7 @@ NPAR TESTS
                               min={0.1}
                               max={0.9}
                               step={0.05}
+                              aria-label={`Нагрузка пункта ${item.id}`}
                               value={item.loading}
                               disabled={!item.active}
                               onChange={(e) =>
@@ -2358,7 +2282,7 @@ NPAR TESTS
                 </div>
 
                 {/* Item-Total Statistics Table */}
-                <div className="item-analysis-table-wrapper">
+                <div className="item-analysis-table-wrapper" tabIndex={0} role="region" aria-label="Анализ пунктов">
                   <span className="table-subtitle">ТАБЛИЦА АНАЛИЗА ПУНКТОВ (ITEM ANALYSIS):</span>
                   <table className="battle-table">
                     <thead>
@@ -2445,6 +2369,7 @@ NPAR TESTS
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }

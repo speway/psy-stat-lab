@@ -5,6 +5,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 import { Manrope, PT_Serif } from "next/font/google";
+import SiteHeader from "./SiteHeader";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -31,7 +32,6 @@ export const metadata: Metadata = {
     title: "СтатЛаб — статистика для психологов",
     description:
       "Интерактивный тренажёр по статистике: от выбора критерия и проверки гипотез до психометрики и чтения результатов SPSS.",
-    url: "/",
     siteName: "СтатЛаб",
     locale: "ru_RU",
     type: "website",
@@ -71,12 +71,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ru">
       <body className={`${manrope.variable} ${ptSerif.variable}`}>
+        <SiteHeader />
         {children}
         <footer className="site-footer">
-          <div className="footer-brand">
+          <a className="footer-brand" href="#content" aria-label="К началу страницы">
             <span aria-hidden="true">Σ</span>
             <strong>СТАТЛАБ</strong>
-          </div>
+          </a>
           <p>
             <a
               href="https://psy-msutf.vercel.app/ru"
