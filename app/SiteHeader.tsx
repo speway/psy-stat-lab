@@ -12,7 +12,9 @@ export default function SiteHeader() {
   const current = navigation.find((item) => item.href === path);
 
   return (
-    <header className="site-header" onKeyDown={(event) => {
+    <header className="site-header" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }} onKeyDown={(event) => {
       if (event.key === "Escape" && open) {
         setOpen(false);
         toggle.current?.focus();
@@ -25,6 +27,7 @@ export default function SiteHeader() {
         <span><strong>СТАТЛАБ</strong><small>психология × данные</small></span>
       </Link>
       <button type="button" className="menu-toggle" ref={toggle} aria-expanded={open}
+        aria-label={open ? "Закрыть меню" : `Разделы, сейчас — ${current?.label ?? "Главная"}`}
         aria-controls="sections" onClick={() => setOpen(!open)}>
         {open ? "Закрыть меню" : current?.label ?? "Разделы"}
         <span aria-hidden="true">{open ? "×" : "☰"}</span>

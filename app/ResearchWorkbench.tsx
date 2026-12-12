@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollRegion from "./ScrollRegion";
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 
@@ -379,7 +380,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
 
   return (
     <>
-      <section className="research-map-section" id="research-map" hidden={section !== "methods"}>
+      {section === "methods" && <section className="research-map-section" id="research-map">
         <div className="advanced-heading">
           <div>
             <p className="section-index">02.2 — АРХИТЕКТУРА ИССЛЕДОВАНИЯ</p>
@@ -429,9 +430,9 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <small>После анализа: «H₀ отвергнута» или «не получено оснований отвергнуть H₀». Не «H₀ доказана».</small>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="factorial-section" id="factorial" hidden={section !== "models"}>
+      {section === "models" && <section className="factorial-section" id="factorial">
         <div className="advanced-heading light-heading">
           <div>
             <p className="section-index light">03.2 — ДВУХФАКТОРНЫЙ ANOVA</p>
@@ -452,17 +453,28 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
           <div className="factorial-stage">
             <div className="interaction-chart">
               <div className="chart-topline"><span>СРЕДНЕЕ НАПРЯЖЕНИЕ</span><div><i /> до 10 лет <i /> более 10 лет</div></div>
+              <ScrollRegion className="interaction-plot" role="region" aria-label="Сравнение средних">
               <svg viewBox="0 0 520 285" role="img" aria-label="График взаимодействия жанра и опыта">
                 {[45, 55, 65].map((tick) => <g key={tick}><line x1="52" x2="480" y1={235 - (tick - 35) * 4.2} y2={235 - (tick - 35) * 4.2} /><text x="18" y={239 - (tick - 35) * 4.2}>{tick}</text></g>)}
                 {[0, 1].map((experienceIndex) => {
                   const points = lineCoordinates.map((row) => row[experienceIndex]);
                   return <g className={`experience-line experience-${experienceIndex}`} key={experienceIndex}>
                     <polyline points={points.map((point) => `${point.x},${point.y}`).join(" ")} />
-                    {points.map((point, index) => <g key={index}><circle cx={point.x} cy={point.y} r="7" /><text x={point.x} y={point.y - 13}>{display(point.mean, 1)}</text></g>)}
+                    {points.map((point, index) => {
+                      const other = lineCoordinates[index][1 - experienceIndex];
+                      const above = point.y < other.y || (point.y === other.y && experienceIndex === 0);
+                      return (
+                        <g key={index}>
+                          <circle cx={point.x} cy={point.y} r="7" />
+                          <text x={point.x} y={point.y + (above ? -14 : 24)}>{display(point.mean, 1)}</text>
+                        </g>
+                      );
+                    })}
                   </g>;
                 })}
                 <text x="70" y="274">Шутеры</text><text x="235" y="274">MOBA</text><text x="385" y="274">Кинетические</text>
               </svg>
+              </ScrollRegion>
             </div>
             <div className="factorial-results">
               {[
@@ -475,9 +487,9 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <div className="factorial-interpretation"><b>{factorial.interaction.p < 0.05 ? "Взаимодействие заметно." : "Убедительного взаимодействия нет."}</b><p>{factorial.interaction.p < 0.05 ? "Линии непараллельны: различие между уровнями опыта меняется в зависимости от жанра. Нужны простые эффекты и скорректированные сравнения." : "Линии примерно параллельны: влияние опыта похоже для разных жанров. Главные эффекты можно интерпретировать осторожно."}</p></div>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="contingency-section" id="contingency" hidden={section !== "models"}>
+      {section === "models" && <section className="contingency-section" id="contingency">
         <div className="advanced-heading">
           <div><p className="section-index">03.3 — χ² И ТАБЛИЦЫ СОПРЯЖЁННОСТИ</p><h2>СВЯЗЬ<br /><span>В ЧАСТОТАХ</span></h2></div>
           <p>χ² говорит, что распределения категорий связаны. Остатки показывают, где именно наблюдаемые частоты расходятся с ожидаемыми, а V Крамера — насколько выражена связь.</p>
@@ -493,19 +505,21 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
           </aside>
           <div className="contingency-table-wrap">
             <div className="contingency-legend"><span>СТАНДАРТИЗИРОВАННЫЙ ОСТАТОК</span><i>меньше ожидаемого</i><i>около ожидания</i><i>больше ожидаемого</i></div>
+            <ScrollRegion className="contingency-scroll" role="region" aria-label="Частоты по форматам">
             <div className="contingency-table" role="table" aria-label="Таблица сопряжённости">
-              <div className="ct-head"><span>ФОРМАТ</span><b>ЗАВЕРШИЛ</b><b>НЕ ЗАВЕРШИЛ</b></div>
-              {['Очно', 'Гибрид', 'Онлайн'].map((label, i) => <div className="ct-row" key={label}><strong>{label}</strong>{[0, 1].map((j) => {
+              <div role="row" className="ct-head"><span role="columnheader">ФОРМАТ</span><b role="columnheader">ЗАВЕРШИЛ</b><b role="columnheader">НЕ ЗАВЕРШИЛ</b></div>
+              {['Очно', 'Гибрид', 'Онлайн'].map((label, i) => <div className="ct-row" role="row" key={label}><strong role="rowheader">{label}</strong>{[0, 1].map((j) => {
                 const residual = contingency.residuals[i][j];
-                return <article key={j} style={{ "--residual": Math.min(Math.abs(residual) / 3, 1), "--residual-color": residual >= 0 ? "var(--sage)" : "var(--rose)" } as CSSProperties}><b>{contingency.observed[i][j]}</b><span>ожид. {display(contingency.expected[i][j], 1)}</span><small>остаток {residual > 0 ? "+" : ""}{display(residual)}</small></article>;
+                return <article role="cell" key={j} style={{ "--residual": Math.min(Math.abs(residual) / 3, 1), "--residual-color": residual >= 0 ? "var(--sage)" : "var(--rose)" } as CSSProperties}><b>{contingency.observed[i][j]}</b><span>ожид. {display(contingency.expected[i][j], 1)}</span><small>остаток {residual > 0 ? "+" : ""}{display(residual)}</small></article>;
               })}</div>)}
             </div>
+            </ScrollRegion>
             <div className="chi-reading"><b>{contingency.p < 0.05 ? "Связь статистически значима." : "Оснований говорить о связи пока нет."}</b><p>{contingency.p < 0.05 ? "Смотри ячейки с |остатком| примерно от 2 и выше, затем описывай направление через доли. Значимость не заменяет содержательную интерпретацию." : "Наблюдаемые частоты близки к ожидаемым. Это не доказывает абсолютную независимость; учитывай мощность и доверительные интервалы долей."}</p></div>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="regression-section" id="regression" hidden={section !== "models"}>
+      {section === "models" && <section className="regression-section" id="regression">
         <div className="advanced-heading light-heading">
           <div><p className="section-index light">03.4 — РЕГРЕССИЯ</p><h2>ОТ СВЯЗИ<br /><span>К МОДЕЛИ</span></h2></div>
           <p>Модель показывает уникальный вклад предикторов при прочих равных. Добавь кривизну, шум или корреляцию предикторов — и посмотри, как меняются R², остатки и мультиколлинеарность.</p>
@@ -521,8 +535,8 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
           <div className="regression-stage">
             <div className="regression-metrics"><article><span>R²</span><strong>{display(regression.rSquared, 3)}</strong></article><article><span>R² СКОРР.</span><strong>{display(regression.adjusted, 3)}</strong></article><article><span>RMSE</span><strong>{display(Math.sqrt(regression.points.reduce((sum, point) => sum + point.residual ** 2, 0) / regression.points.length))}</strong></article></div>
             <div className="regression-plots">
-              <div><span>НАБЛЮДАЕМОЕ × ПРЕДСКАЗАННОЕ</span><svg viewBox="0 0 360 230" role="img" aria-label="Наблюдаемые и предсказанные значения"><line x1="35" y1="200" x2="330" y2="25" />{regression.points.map((point, index) => <circle key={index} cx={35 + Math.max(0, Math.min(1, (point.predicted - 30) / 40)) * 295} cy={200 - Math.max(0, Math.min(1, (point.y - 30) / 40)) * 175} r="3.5" />)}</svg></div>
-              <div><span>ОСТАТКИ × ПРЕДСКАЗАННОЕ</span><svg viewBox="0 0 360 230" role="img" aria-label="График остатков"><line x1="25" y1="115" x2="338" y2="115" />{regression.points.map((point, index) => <circle key={index} cx={35 + Math.max(0, Math.min(1, (point.predicted - 30) / 40)) * 295} cy={115 - Math.max(-1, Math.min(1, point.residual / 20)) * 90} r="3.5" />)}</svg></div>
+              <div><span>НАБЛЮДАЕМОЕ × ПРЕДСКАЗАННОЕ</span><svg viewBox="0 0 360 230" role="img" aria-label="Наблюдаемые и предсказанные значения"><line x1="35" y1="200" x2="330" y2="25" />{regression.points.map((point, index) => <circle key={index} cx={(35 + Math.max(0, Math.min(1, (point.predicted - 30) / 40)) * 295).toFixed(3)} cy={(200 - Math.max(0, Math.min(1, (point.y - 30) / 40)) * 175).toFixed(3)} r="3.5" />)}</svg></div>
+              <div><span>ОСТАТКИ × ПРЕДСКАЗАННОЕ</span><svg viewBox="0 0 360 230" role="img" aria-label="График остатков"><line x1="25" y1="115" x2="338" y2="115" />{regression.points.map((point, index) => <circle key={index} cx={(35 + Math.max(0, Math.min(1, (point.predicted - 30) / 40)) * 295).toFixed(3)} cy={(115 - Math.max(-1, Math.min(1, point.residual / 20)) * 90).toFixed(3)} r="3.5" />)}</svg></div>
             </div>
             <div className="coefficient-grid">
               {regression.coefficients.map((coefficient, index) => <article key={index}><span>{quadratic ? ['КОНСТАНТА', 'РЕЗИЛЕНТНОСТЬ', 'РЕЗИЛЕНТНОСТЬ²', 'ИМПУЛЬСИВНОСТЬ'][index] : ['КОНСТАНТА', 'РЕЗИЛЕНТНОСТЬ', 'ИМПУЛЬСИВНОСТЬ'][index]}</span><strong>b = {display(coefficient)}</strong></article>)}
@@ -530,9 +544,9 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <div className="residual-message"><b>{curve > 2 && !quadratic ? "Остатки намекают: прямая слишком проста." : "Форма модели выглядит согласованнее с данными."}</b><p>{curve > 2 && !quadratic ? "Включи x² и сравни скорректированный R² и рисунок остатков. Добавлять член нужно содержательно, а не ради охоты за R²." : "В реальном исследовании всё равно проверь Cook’s distance, Q–Q остатков, гомоскедастичность и валидацию модели."}</p></div>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="item-analysis-section" id="item-analysis" hidden={section !== "psychometrics"}>
+      {section === "psychometrics" && <section className="item-analysis-section" id="item-analysis">
         <div className="advanced-heading">
           <div><p className="section-index">04.3 — ПСИХОМЕТРИЧЕСКАЯ ЛАБОРАТОРИЯ</p><h2>ПУНКТЫ,<br /><span>КЛЮЧИ И НАДЁЖНОСТЬ</span></h2></div>
           <p>Учебная шкала резилентности показывает типичный сценарий: обратные пункты забыли перекодировать, α рухнула, а удаление пункта кажется спасением. Сначала исправь ключ — потом суди содержание.</p>
@@ -549,10 +563,23 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <article><span>{binaryItems ? "KR-20" : "ПУНКТОВ"}</span><strong>{binaryItems ? display(psychometrics.alpha) : psychometrics.items.length}</strong><p>{binaryItems ? "для пунктов 0/1" : `из ${scaleItems.length} в расчёте`}</p></article>
             <article className={!reverseScored ? "warning" : "good"}><span>КЛЮЧ</span><strong>{reverseScored ? "OK" : "ОШИБКА"}</strong><p>{reverseScored ? "направление согласовано" : "обратные пункты не обращены"}</p></article>
           </div>
-          <div className="item-table" role="table" aria-label="Анализ пунктов шкалы">
-            <div className="item-table-head"><span>ПУНКТ</span><b>ТИП</b><b>r ПУНКТ–ШКАЛА</b><b>α БЕЗ ПУНКТА</b><b>ДЕЙСТВИЕ</b></div>
-            {psychometrics.rows.map((row) => <div className={`item-table-row ${row.itemTotal < 0 ? "problem" : ""}`} key={row.id}><span><i>{row.id}</i>{row.label}</span><b>{row.reverse ? "обратный" : "прямой"}</b><b>{display(row.itemTotal)}</b><b className={row.alphaDeleted > psychometrics.alpha + 0.01 ? "higher" : ""}>{display(row.alphaDeleted)}</b><button type="button" disabled={psychometrics.items.length <= 3} title={psychometrics.items.length <= 3 ? "Для учебного расчёта оставьте минимум три пункта" : "Исключить пункт из расчёта"} onClick={() => setExcludedItems((items) => [...items, row.id])}>исключить</button></div>)}
-          </div>
+          <ScrollRegion className="item-table" role="table" aria-label="Анализ пунктов шкалы">
+            <div role="row" className="item-table-head"><span role="columnheader">ПУНКТ</span><b role="columnheader">ТИП</b><b role="columnheader">r ПУНКТ–ШКАЛА</b><b role="columnheader">α БЕЗ ПУНКТА</b><b role="columnheader">ДЕЙСТВИЕ</b></div>
+            {psychometrics.rows.map((row) => (
+              <div role="row" className={`item-table-row ${row.itemTotal < 0 ? "problem" : ""}`} key={row.id}>
+                <span role="rowheader"><i>{row.id}</i>{row.label}</span>
+                <b role="cell">{row.reverse ? "обратный" : "прямой"}</b>
+                <b role="cell">{display(row.itemTotal)}</b>
+                <b role="cell" className={row.alphaDeleted > psychometrics.alpha + 0.01 ? "higher" : ""}>{display(row.alphaDeleted)}</b>
+                <div role="cell">
+                  <button type="button" disabled={psychometrics.items.length <= 3}
+                    aria-label={`Исключить пункт ${row.id}`}
+                    title={psychometrics.items.length <= 3 ? "Для учебного расчёта оставьте минимум три пункта" : "Исключить пункт из расчёта"}
+                    onClick={() => setExcludedItems((items) => [...items, row.id])}>Исключить</button>
+                </div>
+              </div>
+            ))}
+          </ScrollRegion>
           <div className="psychometric-lessons">
             <article><b>α выросла после удаления?</b><p>Это сигнал проверить пункт, но не автоматическая команда удалить. Содержание, покрытие конструкта и воспроизводимость важнее косметики коэффициента.</p></article>
             <article><b>ω выше или ниже α?</b><p>Коэффициенты опираются на разные допущения. Показывай модель измерения, интервалы и анализ пунктов, а не выбирай самое красивое число.</p></article>
@@ -560,9 +587,9 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <article><b>Надёжность ≠ валидность</b><p>Согласованные пункты могут очень надёжно измерять не тот конструкт. Нужны содержательные и структурные свидетельства валидности.</p></article>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="methods-frontier-section" id="mds" hidden={section !== "multivariate"}>
+      {section === "multivariate" && <section className="methods-frontier-section" id="mds">
         <div className="advanced-heading light-heading">
           <div><p className="section-index light">05.2 — MDS И ПСИХОФИЗИКА</p><h2>КАРТА СХОДСТВА<br /><span>И ПОРОГ ОЩУЩЕНИЯ</span></h2></div>
           <p>Продвинутый блок из учебных задач: многомерное шкалирование превращает матрицу расстояний в карту, а психофизика связывает физическую интенсивность стимула с субъективным ощущением.</p>
@@ -571,11 +598,11 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
           <article className="mds-lab">
             <div className="frontier-head"><span>MDS</span><div><h3>Многомерное шкалирование</h3><p>Ближе на карте — психологически похожее по исходным оценкам.</p></div></div>
             <div className="mds-switch">{[1, 2, 3].map((dimension) => <button type="button" key={dimension} aria-pressed={mdsDimensions === dimension} className={mdsDimensions === dimension ? "active" : ""} onClick={() => setMdsDimensions(dimension)}>{dimension}D</button>)}</div>
-            <div className="mds-map" aria-label="Карта многомерного шкалирования">
+            <div className="mds-map" data-dimensions={mdsDimensions} aria-label="Карта многомерного шкалирования">
               {[
                 ["Доверие", 29, 70], ["Близость", 20, 53], ["Поддержка", 40, 45], ["Контроль", 73, 58], ["Конфликт", 81, 27],
               ].map(([label, x, y], index) => <i key={label as string} style={{ left: `${x}%`, bottom: `${mdsDimensions === 1 ? 48 : Number(y) + (mdsDimensions === 3 ? (index % 2 ? 5 : -4) : 0)}%` }}><b>{label}</b></i>)}
-              <span className="mds-axis-x">измерение 1 →</span><span className="mds-axis-y">измерение 2 →</span>
+              <span className="mds-axis-x">измерение 1 →</span><span className="mds-axis-y" hidden={mdsDimensions === 1}>измерение 2 →</span>
             </div>
             <div className="stress-meter"><span>STRESS-1</span><strong>{display(mdsStress, 3)}</strong><div><i style={{ width: `${Math.min(mdsStress / 0.25, 1) * 100}%` }} /></div><p>{mdsDimensions === 1 ? "Одного измерения мало: расстояния искажены." : mdsDimensions === 2 ? "Двумерное решение уже передаёт структуру заметно лучше." : "Третье измерение снижает stress, но усложняет интерпретацию."}</p></div>
             <small>Оси MDS не получают психологические названия автоматически. Их интерпретируют по расположению стимулов и внешним данным.</small>
@@ -590,9 +617,9 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <p><b>Закон Вебера:</b> едва заметное различие растёт пропорционально исходной интенсивности. Это модель, а доля Вебера зависит от модальности и условий.</p>
           </article>
         </div>
-      </section>
+      </section>}
 
-      <section className="output-reader-section" id="output-reader" hidden={section !== "practice"}>
+      {section === "practice" && <section className="output-reader-section" id="output-reader">
         <div className="advanced-heading">
           <div><p className="section-index">06.2 — ЧТЕНИЕ SPSS И JAMOVI</p><h2>ТАБЛИЦА<br /><span>НЕ ГОВОРИТ САМА</span></h2></div>
           <p>Четыре коротких фрагмента вывода устроены как реальные учебные задания: выбери вывод, получи разбор и научись видеть нужную строку, а не первое попавшееся p.</p>
@@ -602,7 +629,17 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
           <div className="output-screen">
             <div className="output-screen-head"><span>OUTPUT · УЧЕБНЫЙ ФРАГМЕНТ</span><i /><i /><i /></div>
             <h3>{outputTask.title}</h3><p>{outputTask.note}</p>
-            <div className="spss-table" role="table"><div className="spss-row spss-head">{outputTask.columns.map((column) => <b key={column}>{column}</b>)}</div>{outputTask.rows.map((row, rowIndex) => <div className="spss-row" key={rowIndex}>{row.map((cell, index) => <span key={index}>{cell}</span>)}</div>)}</div>
+            <ScrollRegion className="spss-table" style={{ "--columns": outputTask.columns.length } as CSSProperties}
+              role="table" aria-label={outputTask.title}>
+              <div className="spss-row spss-head" role="row">
+                {outputTask.columns.map((column) => <b role="columnheader" key={column}>{column}</b>)}
+              </div>
+              {outputTask.rows.map((row, rowIndex) => (
+                <div className="spss-row" role="row" key={rowIndex}>
+                  {row.map((cell, index) => <span role={index ? "cell" : "rowheader"} key={index}>{cell}</span>)}
+                </div>
+              ))}
+            </ScrollRegion>
           </div>
           <div className="output-question">
             <span className="workbench-label">КАКОЙ ВЫВОД КОРРЕКТЕН?</span>
@@ -620,7 +657,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             ["Кластер", "Красивая дендрограмма ещё не валидирует типологию."],
           ].map(([title, text]) => <article key={title}><b>{title}</b><p>{text}</p></article>)}
         </div>
-      </section>
+      </section>}
     </>
   );
 }

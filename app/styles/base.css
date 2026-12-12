@@ -1,0 +1,113 @@
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header) + 12px);
+}
+
+output, .slider-title strong { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+button, select, input:not([type="radio"], [type="checkbox"]),
+.brand, .module-card > a, .text-link, footer a {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+footer a, .text-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+button, a, select { touch-action: manipulation; }
+button:enabled { cursor: pointer; }
+
+:where(p, h1, h2, h3, h4, button, a, small, td, th, label) {
+  overflow-wrap: anywhere;
+}
+
+:where(.item-table, .spss-table, .loading-table, .contingency-table-wrap,
+  .battle-table-wrapper, .items-table-scroll, .item-analysis-table-wrapper,
+  .mockup-table-scroll, .interaction-plot, .contingency-scroll, .python-code, .method-report code,
+  .formula-card strong, .variance-formula strong) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--wine-2) var(--rose-soft);
+}
+
+@media (max-width: 900px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]), select,
+  .report-form :is(input,select), .hypothesis-builder-controls select {
+    font-size: 16px;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-manrope), Arial, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.scroll-hint {
+  padding: 8px 0;
+  color: var(--wine-2);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+button,
+select,
+input,
+a {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--wine-2);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--mustard);
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollRegion from "./ScrollRegion";
 import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 
@@ -523,6 +524,13 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
 
   const filteredMethods = family === "all" ? methodCards : methodCards.filter((method) => method.family === family);
   const selectedMethod = filteredMethods.find((method) => method.id === selectedMethodId) ?? filteredMethods[0];
+  const guideForMethod: Record<string, string> = {
+    ks: "normality", shapiro: "normality", "independent-t": "independent-t",
+    "welch-t": "independent-t", "paired-t": "paired-t", "mann-whitney": "mann-whitney",
+    pearson: "correlation", spearman: "correlation", anova: "one-way-anova",
+    "linear-regression": "regression",
+  };
+  const guide = guideForMethod[selectedMethod.id];
   const anova = useMemo(() => buildAnova(groupMeans, withinSd, groupN), [groupMeans, withinSd, groupN]);
 
   const z = (rawScore - normMean) / normSd;
@@ -573,7 +581,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
 
   return (
     <>
-      <section className="hypothesis-section" id="hypotheses" hidden={section !== "methods"}>
+      {section === "methods" && <section className="hypothesis-section" id="hypotheses">
         <div className="advanced-heading">
           <div>
             <p className="section-index">02.1 — ГИПОТЕЗЫ И КРИТЕРИИ</p>
@@ -613,6 +621,12 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
         </div>
 
         <div className="method-library">
+          <label className="compact-picker">
+            Статистический метод
+            <select value={selectedMethod.id} onChange={(event) => setSelectedMethodId(event.target.value)}>
+              {filteredMethods.map((method) => <option key={method.id} value={method.id}>{method.title}</option>)}
+            </select>
+          </label>
           <div className="method-list">
             {filteredMethods.map((method) => (
               <button
@@ -621,7 +635,9 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
                 className={selectedMethod.id === method.id ? "selected" : ""}
                 onClick={() => {
                   setSelectedMethodId(method.id);
-                  document.getElementById("method-detail")?.focus();
+                  const detail = document.getElementById("method-detail");
+                  detail?.focus({ preventScroll: true });
+                  detail?.scrollIntoView({ block: "start" });
                 }}
                 aria-pressed={selectedMethod.id === method.id}
               >
@@ -651,11 +667,14 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
               <div><b>SPSS</b><p>{selectedMethod.spss}</p></div>
               <div><b>jamovi</b><p>{selectedMethod.jamovi}</p></div>
             </div>
+            <a className="guide-link" href={guide ? `/guides#${guide}` : "/guides"}>
+              {guide ? "Открыть разбор в SPSS" : "Все руководства SPSS"} →
+            </a>
           </article>
         </div>
-      </section>
+      </section>}
 
-      <section className="anova-section" id="anova" hidden={section !== "models"}>
+      {section === "models" && <section className="anova-section" id="anova">
         <div className="advanced-heading light-heading">
           <div>
             <p className="section-index light">03.1 — ДИСПЕРСИЯ И ANOVA</p>
@@ -704,13 +723,13 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
             <div className="group-plot" aria-label="Точечные распределения трёх групп">
               {anova.groups.map((group, groupIndex) => (
                 <div className="group-column" key={groupIndex}>
-                  <span className="mean-line" style={{ bottom: `${Math.max(4, Math.min(96, ((anova.groupMeans[groupIndex] - 20) / 70) * 100))}%` }} />
+                  <span className="mean-line" style={{ bottom: `${(Math.max(4, Math.min(96, ((anova.groupMeans[groupIndex] - 20) / 70) * 100))).toFixed(3)}%` }} />
                   {group.map((value, pointIndex) => (
                     <i
                       className="group-point"
                       key={pointIndex}
                       style={{
-                        bottom: `${Math.max(1, Math.min(98, ((value - 20) / 70) * 100))}%`,
+                        bottom: `${(Math.max(1, Math.min(98, ((value - 20) / 70) * 100))).toFixed(3)}%`,
                         left: `${18 + ((pointIndex * 37 + groupIndex * 13) % 65)}%`,
                         "--delay": `${pointIndex * 7}ms`,
                       } as CSSProperties}
@@ -722,9 +741,9 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
             </div>
 
             <div className="variance-partition">
-              <div className="variance-bar" aria-label="Доля межгрупповой и внутригрупповой вариативности">
-                <span style={{ width: `${anova.etaSquared * 100}%` }}>между</span>
-                <i style={{ width: `${(1 - anova.etaSquared) * 100}%` }}>внутри</i>
+              <div className="variance-bar" role="img" aria-label={`Между группами ${(anova.etaSquared * 100).toFixed(1)}%, внутри групп ${((1 - anova.etaSquared) * 100).toFixed(1)}%`}>
+                <span style={{ width: `${(anova.etaSquared * 100).toFixed(3)}%` }}>{anova.etaSquared >= 0.25 && "между"}</span>
+                <i style={{ width: `${((1 - anova.etaSquared) * 100).toFixed(3)}%` }}>{anova.etaSquared <= 0.75 && "внутри"}</i>
               </div>
               <p><b>η² = {(anova.etaSquared).toFixed(3).replace(".", ",")}</b> — доля общей вариативности, связанная с группой в этой выборке.</p>
             </div>
@@ -745,9 +764,9 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
           <article><span>ПОСЛЕ F</span><p>{anova.p < 0.05 ? "Общий тест значим: нужны запланированные контрасты или post hoc с поправкой." : "Общий тест незначим: не превращай отдельные попарные p в охоту за удачей."}</p></article>
           <article><span>ПРЕДПОСЫЛКИ</span><p>Независимость, остатки, выбросы, Ливинь. При неравных дисперсиях — Welch ANOVA + Games–Howell.</p></article>
         </div>
-      </section>
+      </section>}
 
-      <section className="norms-section" id="scales" hidden={section !== "psychometrics"}>
+      {section === "psychometrics" && <section className="norms-section" id="scales">
         <div className="advanced-heading">
           <div>
             <p className="section-index">04.2 — НОРМИРОВАНИЕ</p>
@@ -787,9 +806,9 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
             <p className="norm-note">* Процентиль здесь рассчитан по нормальной модели. Для реальной методики лучше использовать эмпирические нормы, актуальные для нужной популяции, возраста, языка и процедуры обследования.</p>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="multivariate-section" id="multivariate" hidden={section !== "multivariate"}>
+      {section === "multivariate" && <section className="multivariate-section" id="multivariate">
         <div className="advanced-heading light-heading">
           <div>
             <p className="section-index light">05.1 — ФАКТОРЫ И КЛАСТЕРЫ</p>
@@ -809,7 +828,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
 
         <div className="factor-lab" id="factor">
           <div className="factor-copy">
-            <span className="lab-number">10.1</span>
+            <span className="lab-number">05.1a</span>
             <h3>Разведочный факторный анализ</h3>
             <p>Выбери правило удержания факторов и вращение. Scree plot, параллельный анализ и матрица нагрузок меняются как единая логика решения.</p>
             <div className="factor-prereqs">
@@ -842,14 +861,14 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
 
             <div className="factor-summary"><strong>{retainedFactors}</strong><p>фактора удержано<br /><span>{factorRule === "parallel" ? "λ выше случайного порога" : factorRule === "eigen" ? "собственное значение > 1" : "решение задано исследователем"}</span></p></div>
 
-            <div className="loading-table">
+            <ScrollRegion className="loading-table" role="region" aria-label="Факторные нагрузки" style={{ "--columns": Math.min(retainedFactors, 3) } as CSSProperties}>
               <div className="loading-head"><span>ПУНКТ</span>{Array.from({ length: Math.min(retainedFactors, 3) }, (_, index) => <b key={index}>F{index + 1}</b>)}<span>h²</span></div>
               {itemNames.map((name, row) => {
                 const visible = loadings[row].slice(0, Math.min(retainedFactors, 3));
                 const communality = visible.reduce((sum, value) => sum + value ** 2, 0);
                 return <div className="loading-row" key={name}><span>{name}</span>{visible.map((value, column) => <b key={column} style={{ "--load": Math.abs(value) } as CSSProperties}>{value.toFixed(2).replace(".", ",")}</b>)}<span>{communality.toFixed(2).replace(".", ",")}</span></div>;
               })}
-            </div>
+            </ScrollRegion>
             <div className="rotation-note"><b>{rotation === "oblimin" ? "Oblimin допускает корреляцию факторов" : "Varimax требует ортогональности факторов"}</b><p>{rotation === "oblimin" ? "Для психологических конструктов это часто реалистичнее." : "Используй только при содержательном основании независимости измерений."}</p></div>
           </div>
         </div>
@@ -862,7 +881,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
 
         <div className="cluster-lab" id="cluster">
           <div className="cluster-head">
-            <div><span className="lab-number">10.2</span><h3>Кластерный анализ</h3></div>
+            <div><span className="lab-number">05.1b</span><h3>Кластерный анализ</h3></div>
             <p>Меняй k и стандартизацию. Алгоритм k-средних пересобирает группы, WCSS строит «локоть», а силуэт показывает, насколько объекты похожи на свой кластер больше, чем на соседний.</p>
           </div>
 
@@ -898,7 +917,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
             <article><span>04</span><h4>Где считать</h4><p>SPSS: Analyze → Classify. В базовом jamovi кластеризации нет; нужен Rj/R или дополнительный модуль.</p></article>
           </div>
         </div>
-      </section>
+      </section>}
     </>
   );
 }

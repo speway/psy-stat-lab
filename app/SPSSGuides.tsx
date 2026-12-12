@@ -1,5 +1,6 @@
 "use client";
 
+import ScrollRegion from "./ScrollRegion";
 import CopyButton from "./CopyButton";
 import { useEffect, useState } from "react";
 
@@ -573,19 +574,13 @@ export default function SPSSGuides() {
 
   return (
     <section className="spss-guides-root" id="guides">
-      <div className="advanced-heading">
-        <div>
-          <p className="section-index">02.2 — ПРАКТИЧЕСКИЕ ГАЙДЫ SPSS И JAMOVI</p>
-          <h2>
-            ОТ МЕНЮ ПРОГРАММЫ<br />
-            <span>ДО ВЫВОДА В ДИПЛОМ</span>
-          </h2>
-        </div>
-        <p>
-          Пошаговые маршруты со всеми флажками, интерактивная анатомия таблиц вывода, готовый синтаксис
-          и разбор типичных ошибок студентов на защите.
-        </p>
-      </div>
+      <h2 className="sr-only">Выбор анализа</h2>
+      <label className="compact-picker">
+        Руководство
+        <select value={currentGuide.id} onChange={(event) => { setActiveCategory("all"); setSelectedId(event.target.value); }}>
+          {spssGuides.map((guide) => <option value={guide.id} key={guide.id}>{guide.title}</option>)}
+        </select>
+      </label>
 
       {/* Category filters */}
       <div className="method-filter" role="group" aria-label="Фильтр руководств SPSS">
@@ -623,7 +618,9 @@ export default function SPSSGuides() {
               aria-pressed={currentGuide.id === guide.id}
               onClick={() => {
                 setSelectedId(guide.id);
-                document.getElementById("guide-detail")?.focus();
+                const detail = document.getElementById("guide-detail");
+                detail?.focus({ preventScroll: true });
+                detail?.scrollIntoView({ block: "start" });
               }}
             >
               <span>{guide.short}</span>
@@ -636,7 +633,6 @@ export default function SPSSGuides() {
         {/* Right Side: Detailed Guide Content */}
         <article className="method-detail spss-detail-pane" id="guide-detail" tabIndex={-1}>
           <div className="method-detail-head">
-            <span>{currentGuide.short}</span>
             <div>
               <small>{currentGuide.categoryLabel}</small>
               <h3>{currentGuide.title}</h3>
@@ -678,7 +674,7 @@ export default function SPSSGuides() {
             <h4 className="guide-subhead">АНАТОМИЯ ТАБЛИЦЫ ВЫВОДА SPSS: КУДА СМОТРЕТЬ</h4>
             <p className="table-note">{currentGuide.tableMockup.note}</p>
 
-            <div className="mockup-table-scroll" role="region" aria-label="Результаты SPSS" tabIndex={0}>
+            <ScrollRegion className="mockup-table-scroll" role="region" aria-label="Результаты SPSS">
               <table className="spss-output-mockup">
                 <thead>
                   <tr>
@@ -711,7 +707,7 @@ export default function SPSSGuides() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollRegion>
           </div>
 
           {/* Code Tabs: Syntax, Jamovi, Python */}
@@ -721,9 +717,9 @@ export default function SPSSGuides() {
               <CopyButton key={currentGuide.id} className="copy-code-btn"
                 text={currentGuide.syntaxSPSS} label="Копировать SPSS" />
             </div>
-            <pre className="spss-syntax-code" tabIndex={0} aria-label="Синтаксис SPSS">
-              <code>{currentGuide.syntaxSPSS}</code>
-            </pre>
+            <ScrollRegion className="spss-syntax-code" role="region" aria-label="Синтаксис SPSS">
+              <pre><code>{currentGuide.syntaxSPSS}</code></pre>
+            </ScrollRegion>
 
             <div className="alt-software-row">
               <div className="alt-box jamovi-box">
@@ -736,7 +732,9 @@ export default function SPSSGuides() {
                   <CopyButton key={currentGuide.id} className="mini-copy-btn"
                     text={currentGuide.pythonSnippet} label="Копировать Python" />
                 </div>
-                <code tabIndex={0}>{currentGuide.pythonSnippet}</code>
+                <ScrollRegion className="python-code" role="region" aria-label="Код Python">
+                  <code>{currentGuide.pythonSnippet}</code>
+                </ScrollRegion>
               </div>
             </div>
           </div>

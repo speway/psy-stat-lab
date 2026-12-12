@@ -378,13 +378,13 @@ const pageMeta: Record<Exclude<StatLabView, "home">, { index: string; kicker: st
     kicker: "ГИПОТЕЗЫ И КРИТЕРИИ",
     title: "Формулируй точно, проверяй осмысленно",
     lead: "Справочник основных критериев с корректными H₀ и H₁, предпосылками, типичными ошибками и маршрутами в SPSS и jamovi.",
-    topics: [["Правила проверки гипотез", "hypotheses"], ["Справочник критериев", "method-catalog"], ["Конструктор H₀ и H₁", "hypothesis-builder"], ["Гайды SPSS и jamovi", "guides"]],
+    topics: [["Правила проверки гипотез", "hypotheses"], ["Справочник критериев", "method-catalog"], ["Конструктор H₀ и H₁", "hypothesis-builder"], ["Гайды SPSS и jamovi", "/guides"]],
   },
   guides: {
     index: "ПРАКТИКУМ SPSS",
     kicker: "ПОШАГОВЫЕ РУКОВОДСТВА",
     title: "От меню программы до вывода в диплом",
-    lead: "Точные пошаговые маршруты со всеми флажками в SPSS и jamovi, интерактивная анатомия таблиц вывода, готовый синтаксис, код на Python и разбор типичных ошибок на защите.",
+    lead: "Выбери анализ, пройди по меню SPSS или jamovi и проверь, какие строки таблицы понадобятся для отчёта.",
     topics: [["Выбор анализа", "guides"], ["Таблица результатов", "guide-output"], ["Синтаксис и Python", "guide-code"]],
   },
   models: {
@@ -405,19 +405,19 @@ const pageMeta: Record<Exclude<StatLabView, "home">, { index: string; kicker: st
     index: "РАЗДЕЛ 05",
     kicker: "МНОГОМЕРНЫЕ МЕТОДЫ",
     title: "Структуры, факторы и группы в данных",
-    lead: "Продвинутый раздел без ритуального тумана: факторный и кластерный анализ, многомерное шкалирование и психофизические модели.",
+    lead: "Найди общие факторы, сгруппируй наблюдения и посмотри, как расстояние на карте отражает сходство оценок.",
     topics: [["PCA и EFA", "factor"], ["Кластерный анализ", "cluster"], ["MDS и психофизика", "mds"]],
   },
   practice: {
     index: "РАЗДЕЛ 06",
     kicker: "ПРАКТИКУМ И ИНТЕРПРЕТАЦИЯ",
-    title: "Прочитай вывод и напиши нормальный результат",
+    title: "От таблицы к тексту отчёта",
     lead: "Решай исследовательские кейсы, учись читать таблицы SPSS и jamovi и собирай корректный черновик для отчёта без лишних обещаний данным.",
     topics: [["Исследовательские кейсы", "trainer"], ["Чтение SPSS и jamovi", "output-reader"], ["Генератор отчёта", "report"]],
   },
 };
 
-function focusPanel(node: HTMLDivElement | null) {
+function focusPanel(node: HTMLElement | null) {
   node?.focus();
 }
 
@@ -495,7 +495,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
           {currentPage.topics.length > 0 && (
             <nav className="section-page-topics" aria-label="Темы раздела">
               {currentPage.topics.map(([topic, id], index) => (
-                <a key={id} href={`#${id}`}><i>0{index + 1}</i>{topic}<span aria-hidden="true">↓</span></a>
+                <a key={id} href={id.startsWith("/") ? id : `#${id}`}><i>0{index + 1}</i>{topic}<span aria-hidden="true">{id.startsWith("/") ? "→" : "↓"}</span></a>
               ))}
             </nav>
           )}
@@ -537,7 +537,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
         </section>
       )}
 
-      <section className="manifest" id="how-it-works" hidden={view !== "home"}>
+      {view === "home" && <section className="manifest" id="how-it-works">
         <p className="section-index">01 — ПРИНЦИП</p>
         <div>
           <h2>НЕ ЗАПОМИНАТЬ КНОПКИ.<br /><span>ПОНИМАТЬ РЕШЕНИЕ.</span></h2>
@@ -547,9 +547,9 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             проверить и где заканчивается значимость, а начинается смысл.
           </p>
         </div>
-      </section>
+      </section>}
 
-      <section className="laboratory" id="laboratory" hidden={view !== "basics"}>
+      {view === "basics" && <section className="laboratory" id="laboratory">
         <div className="lab-heading">
           <div>
             <p className="section-index light">01.1 — ЖИВОЙ ЭКСПЕРИМЕНТ</p>
@@ -699,9 +699,9 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             </div>
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="module-preview" id="modules" hidden={view !== "home"}>
+      {view === "home" && <section className="module-preview" id="modules">
         <div className="module-heading">
           <p className="section-index">02 — УЧЕБНЫЙ МАРШРУТ</p>
           <h2>ОТ ПЕРЕМЕННОЙ<br />ДО ВЫВОДА</h2>
@@ -709,7 +709,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
         <div className="module-grid">
           {[
             ["01", "Основы и выбор метода", "Распределения, дисперсия, выбросы и дерево статистического решения.", "СТАРТ", "/basics"],
-            ["02", "Песочница данных", "Двойные выборки, мощность 1-β, перекрытие кривых, выбросы и хирургия тестов.", "ИНТЕРАКТИВ", "/sandbox"],
+            ["02", "Песочница данных", "Парные и независимые выборки, мощность, выбросы и анализ шкал.", "ИНТЕРАКТИВ", "/sandbox"],
             ["03", "Критерии и гипотезы", "Корректные H₀ и H₁, предпосылки, ловушки, SPSS и jamovi.", "СПРАВОЧНИК", "/methods"],
             ["04", "Гайды SPSS и jamovi", "Пошаговые маршруты меню, анатомия таблиц вывода, синтаксис и код на Python.", "РУКОВОДСТВО", "/guides"],
             ["05", "ANOVA и модели", "Одно- и двухфакторный ANOVA, χ², регрессия и диагностика модели.", "ЛАБОРАТОРИЯ", "/models"],
@@ -726,9 +726,9 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             </article>
           ))}
         </div>
-      </section>
+      </section>}
 
-      <section className="criterion-section" id="criterion" hidden={view !== "basics"}>
+      {view === "basics" && <section className="criterion-section" id="criterion">
         <div className="criterion-title">
           <p className="section-index light">01.2 — КОНСТРУКТОР РЕШЕНИЯ</p>
           <h2>КАКОЙ КРИТЕРИЙ<br /><span>ВЫБРАТЬ?</span></h2>
@@ -830,13 +830,13 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             </p>
           </aside>
         </div>
-      </section>
+      </section>}
 
-      <section className="trainer-section" id="trainer" hidden={view !== "practice"}>
+      {view === "practice" && <section className="trainer-section" id="trainer">
         <div className="trainer-heading">
           <div>
             <p className="section-index">06.1 — ИССЛЕДОВАТЕЛЬСКИЕ КЕЙСЫ</p>
-            <h2>ТЕПЕРЬ<br />ТВОЯ ОЧЕРЕДЬ</h2>
+            <h2>ВЫБЕРИ<br />КРИТЕРИЙ</h2>
           </div>
           <div className="trainer-progress" aria-live="polite">
             <span>{quizDone ? "Серия завершена" : `Кейс ${quizIndex + 1} из ${quizCases.length}`}</span>
@@ -849,7 +849,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
           <div className="quiz-card">
             <div className="quiz-case">
               <span>{currentQuiz.tag}</span>
-              <h3 tabIndex={-1} key={quizIndex} ref={(node) => { if (node && quizIndex > 0) node.focus(); }}>{currentQuiz.title}</h3>
+              <h3 tabIndex={-1} key={quizIndex} ref={quizIndex > 0 ? focusPanel : undefined}>{currentQuiz.title}</h3>
               <p>{currentQuiz.text}</p>
               <div className="case-data">
                 <span>ЗАДАЧА</span>
@@ -929,9 +929,9 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             </div>
           </div>
         )}
-      </section>
+      </section>}
 
-      <section className="psychometrics-section" id="psychometrics" hidden={view !== "psychometrics"}>
+      {view === "psychometrics" && <section className="psychometrics-section" id="psychometrics">
         <div className="psycho-title">
           <p className="section-index light">04.1 — НАДЁЖНОСТЬ ШКАЛЫ</p>
           <h2>НАДЁЖНОСТЬ<br /><span>НЕ РАВНА</span> ВАЛИДНОСТИ</h2>
@@ -991,7 +991,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             </p>
           </div>
         </div>
-      </section>
+      </section>}
 
       {view === "methods" && <AdvancedLabs section="methods" />}
       {view === "models" && <AdvancedLabs section="models" />}
@@ -1000,7 +1000,6 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
 
       {view === "sandbox" && <StatSandbox />}
       {view === "guides" && <SPSSGuides />}
-      {view === "methods" && <SPSSGuides />}
 
       {view === "methods" && <ResearchWorkbench section="methods" />}
       {view === "models" && <ResearchWorkbench section="models" />}
@@ -1008,10 +1007,10 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
       {view === "multivariate" && <ResearchWorkbench section="multivariate" />}
       {view === "practice" && <ResearchWorkbench section="practice" />}
 
-      <section className="report-section" id="report" hidden={view !== "practice"}>
+      {view === "practice" && <section className="report-section" id="report">
         <div className="report-heading">
           <p className="section-index">06.3 — ИНТЕРПРЕТАЦИЯ</p>
-          <h2>ИЗ ТАБЛИЦЫ<br />В НОРМАЛЬНЫЙ ТЕКСТ</h2>
+          <h2>ЧЕРНОВИК<br />ОТЧЁТА</h2>
           <p>
             Подставь результат анализа и получи черновик для отчёта. Не
             копируй вслепую: смысл переменных и направление эффекта всё ещё на тебе.
@@ -1064,9 +1063,9 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             <CopyButton text={reportText} label="Копировать черновик" />
           </div>
         </div>
-      </section>
+      </section>}
 
-      <section className="science-section" hidden={view !== "home"}>
+      {view === "home" && <section className="science-section">
         <div>
           <p className="section-index light">03 — НАУЧНАЯ ОПОРА</p>
           <h2>НЕ «ПОВЕРЬ НАМ».<br /><span>ПРОВЕРЬ ИСТОЧНИК.</span></h2>
@@ -1091,7 +1090,7 @@ export default function Home({ view = "home" }: { view?: StatLabView }) {
             <span>06</span><div><strong>IBM SPSS: Core Features</strong><small>ANOVA, непараметрические и кластерные процедуры SPSS</small></div><i>↗</i>
           </a>
         </div>
-      </section>
+      </section>}
 
     </main>
   );

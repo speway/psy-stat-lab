@@ -1,7 +1,8 @@
 "use client";
 
+import ScrollRegion from "./ScrollRegion";
 import CopyButton from "./CopyButton";
-import { useState, useMemo, useId } from "react";
+import { useEffect, useState, useMemo, useId } from "react";
 import {
   seededRandom,
   normalCdf,
@@ -203,6 +204,18 @@ export default function StatSandbox({ initialTab = "dual" }: { initialTab?: Expe
   const [activeTab, setActiveTab] = useState<Experiment>(initialTab);
   const [group, setGroup] = useState(1);
   const [showResults, setShowResults] = useState(false);
+  const [resetNotice, setResetNotice] = useState("");
+
+  useEffect(() => {
+    if (!resetNotice) return;
+    const timeout = window.setTimeout(() => setResetNotice(""), 1800);
+    return () => window.clearTimeout(timeout);
+  }, [resetNotice]);
+
+  function switchPanel(results: boolean) {
+    setShowResults(results);
+    document.getElementById("experiment-panel")?.scrollIntoView({ block: "start" });
+  }
 
   // --- TAB 1: DUAL SAMPLE STATE ---
   const [n1, setN1] = useState(scenarioPresets[0].n1);
@@ -606,6 +619,11 @@ NPAR TESTS
   }, [rawScoreNorm]);
 
   const uniqueId = useId();
+  // Density curves and both box plots share the same horizontal scale.
+  const minX = Math.min(stats1.min, stats2.min) - 10;
+  const maxX = Math.max(stats1.max, stats2.max) + 10;
+  const range = maxX - minX || 1;
+  const axisPosition = (value: number) => `${(((value - minX) / range) * 100).toFixed(4)}%`;
 
   return (
     <section className="stat-sandbox-root" id="sandbox">
@@ -616,7 +634,7 @@ NPAR TESTS
             aria-selected={activeTab === id} aria-controls="experiment-panel"
             tabIndex={activeTab === id ? 0 : -1}
             className={activeTab === id ? "active" : ""}
-            onClick={() => { setActiveTab(id); setShowResults(false); }}
+            onClick={() => { setActiveTab(id); setShowResults(false); setResetNotice(""); }}
             onKeyDown={(event) => {
               const count = experiments.length;
               const next = {
@@ -633,7 +651,7 @@ NPAR TESTS
           </button>
         ))}
       </div>
-      <div role="tabpanel" id="experiment-panel" aria-labelledby={`experiment-${activeTab}`}
+      <div onInput={() => setResetNotice("")} role="tabpanel" id="experiment-panel" aria-labelledby={`experiment-${activeTab}`}
         data-results={showResults} tabIndex={0}>
         {(activeTab === "dual" || activeTab === "paired") && (
           <div className="presets-bar">
@@ -650,9 +668,12 @@ NPAR TESTS
                 ))}
               </select>
             </label>
-            <button type="button" onClick={() => activeTab === "dual"
-              ? applyPreset(activePreset) : applyPairedPreset(activePairedPreset)}>
-              Сбросить параметры к пресету
+            <button type="button" aria-live="polite" onClick={() => {
+              if (activeTab === "dual") applyPreset(activePreset);
+              else applyPairedPreset(activePairedPreset);
+              setResetNotice("Параметры восстановлены ✓");
+            }}>
+              {resetNotice || "Сбросить параметры к пресету"}
             </button>
             <button type="button" onClick={() => activeTab === "dual"
               ? setDualSeed((seed) => seed + 1) : setPairedSeed((seed) => seed + 1)}>
@@ -661,8 +682,8 @@ NPAR TESTS
           </div>
         )}
         <div className="panel-switch" role="group" aria-label="Панель эксперимента">
-          <button type="button" aria-current={!showResults} onClick={() => setShowResults(false)}>Параметры</button>
-          <button type="button" aria-current={showResults} onClick={() => setShowResults(true)}>Результаты</button>
+          <button type="button" aria-current={!showResults} onClick={() => switchPanel(false)}>Параметры</button>
+          <button type="button" aria-current={showResults} onClick={() => switchPanel(true)}>Результаты</button>
         </div>
 
       {/* ======================================================== */}
@@ -849,10 +870,10 @@ NPAR TESTS
 
             {/* Right Column: Visual Charts & Comparative Stats */}
             <div className="visuals-column">
-              {/* Density KDE & Distribution Chart */}
+              {/* Fitted normal curves and observed quartiles */}
               <div className="visual-card">
                 <div className="visual-card-title">
-                  <span>ФОРМА РАСПРЕДЕЛЕНИЙ И СРАВНЕНИЕ ПЛОТНОСТЕЙ</span>
+                  <span>НОРМАЛЬНЫЕ КРИВЫЕ ПО СРЕДНЕМУ И SD</span>
                   <div className="legend-items">
                     <span className="legend-g1">Группа 1 · M₁ = {fmt(stats1.mean, 1)}</span>
                     <span className="legend-g2">Группа 2 · M₂ = {fmt(stats2.mean, 1)}</span>
@@ -880,9 +901,7 @@ NPAR TESTS
 
                     {/* Curve 1 */}
                     {(() => {
-                      const minX = Math.min(stats1.min, stats2.min) - 10;
-                      const maxX = Math.max(stats1.max, stats2.max) + 10;
-                      const range = maxX - minX || 1;
+                      const peak = Math.max(normalPdf(0, 0, stats1.sd || 1), normalPdf(0, 0, stats2.sd || 1));
                       const steps = 70;
                       let pathD1 = `M 0 180 `;
                       let pathD2 = `M 0 180 `;
@@ -892,8 +911,8 @@ NPAR TESTS
                         const svgX = (i / steps) * 600;
                         const pdf1 = normalPdf(curX, stats1.mean, stats1.sd || 1);
                         const pdf2 = normalPdf(curX, stats2.mean, stats2.sd || 1);
-                        const svgY1 = 180 - Math.min(170, pdf1 * 3200);
-                        const svgY2 = 180 - Math.min(170, pdf2 * 3200);
+                        const svgY1 = 180 - (pdf1 / peak) * 165;
+                        const svgY2 = 180 - (pdf2 / peak) * 165;
                         pathD1 += `L ${svgX.toFixed(1)} ${svgY1.toFixed(1)} `;
                         pathD2 += `L ${svgX.toFixed(1)} ${svgY2.toFixed(1)} `;
                       }
@@ -906,83 +925,44 @@ NPAR TESTS
                       return (
                         <>
                           <path d={pathD1} fill={`url(#grad1-${uniqueId})`} stroke="#524ba7" strokeWidth="2.5" />
-                          <path d={pathD2} fill={`url(#grad2-${uniqueId})`} stroke="#e9b44c" strokeWidth="2.5" />
+                          <path d={pathD2} fill={`url(#grad2-${uniqueId})`} stroke="#a86a09" strokeWidth="2.5" />
                           {/* Mean tick lines */}
                           <line x1={meanX1} y1="20" x2={meanX1} y2="180" stroke="#524ba7" strokeWidth="2" strokeDasharray="4 2" />
-                          <line x1={meanX2} y1="20" x2={meanX2} y2="180" stroke="#e9b44c" strokeWidth="2" strokeDasharray="4 2" />
+                          <line x1={meanX2} y1="20" x2={meanX2} y2="180" stroke="#a86a09" strokeWidth="2" strokeDasharray="4 2" />
                         </>
                       );
                     })()}
                   </svg>
+                  <div className="density-axis">
+                    <span>{fmt(minX, 1)}</span>
+                    <span>{fmt((minX + maxX) / 2, 1)}</span>
+                    <span>{fmt(maxX, 1)}</span>
+                  </div>
                 </div>
 
-                {/* Boxplot & Jitter Row */}
                 <div className="boxplot-strip">
-                  <div className="boxplot-row">
-                    <span className="bp-label">Гр. 1:</span>
-                    <div className="bp-track">
-                      {/* Whiskers & Box */}
-                      <div
-                        className="bp-whisker-line"
-                        style={{
-                          left: `${Math.max(0, Math.min(100, stats1.min))}%`,
-                          width: `${Math.max(2, Math.min(100, stats1.max - stats1.min))}%`,
-                        }}
-                      />
-                      <div
-                        className="bp-box bp-box-1"
-                        style={{
-                          left: `${Math.max(0, Math.min(100, stats1.q1))}%`,
-                          width: `${Math.max(3, Math.min(100, stats1.iqr))}%`,
-                        }}
-                      >
-                        <span
-                          className="bp-median"
-                          style={{
-                            left: `${stats1.iqr > 0 ? ((stats1.median - stats1.q1) / stats1.iqr) * 100 : 50}%`,
-                          }}
-                        />
+                  {[stats1, stats2].map((stats, index) => (
+                    <div key={index} className="boxplot-row" role="img"
+                      aria-label={`Группа ${index + 1}. Минимум ${fmt(stats.min, 1)}, первый квартиль ${fmt(stats.q1, 1)}, медиана ${fmt(stats.median, 1)}, третий квартиль ${fmt(stats.q3, 1)}, максимум ${fmt(stats.max, 1)}`}>
+                      <span className="bp-label">Группа {index + 1} · Медиана {fmt(stats.median, 1)}</span>
+                      <div className="bp-track">
+                        <div className="bp-whisker-line" style={{ left: axisPosition(stats.min), width: `${((stats.max - stats.min) / range) * 100}%` }} />
+                        <div className={`bp-box bp-box-${index + 1}`} style={{ left: axisPosition(stats.q1), width: `${(stats.iqr / range) * 100}%` }} />
+                        <span className="bp-median" style={{ left: axisPosition(stats.median) }} />
                       </div>
                     </div>
-                  </div>
-
-                  <div className="boxplot-row">
-                    <span className="bp-label">Гр. 2:</span>
-                    <div className="bp-track">
-                      <div
-                        className="bp-whisker-line"
-                        style={{
-                          left: `${Math.max(0, Math.min(100, stats2.min))}%`,
-                          width: `${Math.max(2, Math.min(100, stats2.max - stats2.min))}%`,
-                        }}
-                      />
-                      <div
-                        className="bp-box bp-box-2"
-                        style={{
-                          left: `${Math.max(0, Math.min(100, stats2.q1))}%`,
-                          width: `${Math.max(3, Math.min(100, stats2.iqr))}%`,
-                        }}
-                      >
-                        <span
-                          className="bp-median"
-                          style={{
-                            left: `${stats2.iqr > 0 ? ((stats2.median - stats2.q1) / stats2.iqr) * 100 : 50}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
 
               {/* Comparative Statistical Battle Table */}
               <div className="battle-table-card">
                 <div className="battle-header">
-                  <span>БИТВА КРИТЕРИЕВ ДЛЯ ЭТИХ ДАННЫХ</span>
+                  <span>СРАВНЕНИЕ КРИТЕРИЕВ</span>
                   <small>Разность средних ΔM = {fmt(testResults.meanDiff)}</small>
                 </div>
 
-                <div className="battle-table-wrapper" tabIndex={0} role="region" aria-label="Сравнение критериев">
+                <ScrollRegion className="battle-table-wrapper" role="region" aria-label="Сравнение критериев">
                   <table className="battle-table">
                     <thead>
                       <tr>
@@ -1084,11 +1064,11 @@ NPAR TESTS
                       </tr>
                     </tbody>
                   </table>
-                </div>
+                </ScrollRegion>
 
                 {/* Educational Verdict Alert */}
                 <div className={`dynamic-verdict ${testResults.isDegenerate ? "alert-viol" : testResults.pLevene !== null && testResults.pLevene < 0.05 ? "alert-viol" : "alert-ok"}`}>
-                  <div className="verdict-icon">💡</div>
+                  <span className="verdict-icon" aria-hidden="true">∴</span>
                   <div className="verdict-text">
                     <strong>
                       {testResults.isDegenerate
@@ -1243,15 +1223,19 @@ NPAR TESTS
                   <span className="badge badge-simulated">МОДЕЛИРОВАННЫЕ ДАННЫЕ</span>
                 </div>
 
-                <div className="chart-wrapper" tabIndex={0} role="region" aria-label="График парных измерений">
+                <div className="chart-values">
+                  <span>До · M₁ = {fmt(pairedResults.meanBefore, 1)}</span>
+                  <span>После · M₂ = {fmt(pairedResults.meanAfter, 1)}</span>
+                </div>
+                <div className="chart-wrapper">
                   {(() => {
                     const allVals = pairedData.flatMap((p) => [p.before, p.after]);
                     const minV = Math.min(...allVals);
                     const maxV = Math.max(...allVals);
                     const span = (maxV - minV) || 1;
                     const yScale = (v: number) => 240 - ((v - minV) / span) * 190;
-                    const xBefore = 120;
-                    const xAfter = 480;
+                    const xBefore = 65;
+                    const xAfter = 535;
 
                     return (
                       <svg
@@ -1263,14 +1247,6 @@ NPAR TESTS
                         {/* Axes and Grid */}
                         <line x1={xBefore} y1={25} x2={xBefore} y2={255} stroke="var(--line)" strokeWidth={2} />
                         <line x1={xAfter} y1={25} x2={xAfter} y2={255} stroke="var(--line)" strokeWidth={2} />
-
-                        {/* Axis Labels */}
-                        <text x={xBefore} y={18} textAnchor="middle" fill="var(--ink)" fontSize={14} fontWeight="bold">
-                          ДО ЗАМЕРА
-                        </text>
-                        <text x={xAfter} y={18} textAnchor="middle" fill="var(--ink)" fontSize={14} fontWeight="bold">
-                          ПОСЛЕ ЗАМЕРА
-                        </text>
 
                         {/* Individual Participant Lines */}
                         {pairedData.map((p) => {
@@ -1320,35 +1296,6 @@ NPAR TESTS
                           strokeWidth={2}
                         />
 
-                        {/* Mean labels */}
-                        <text
-                          x={xBefore - 12}
-                          y={yScale(pairedResults.meanBefore) + 4}
-                          textAnchor="end"
-                          fill="#b23a48"
-                          fontSize={14}
-                          fontWeight="bold"
-                        >
-                          M₁ = {fmt(pairedResults.meanBefore, 1)}
-                        </text>
-                        <text
-                          x={xAfter + 12}
-                          y={yScale(pairedResults.meanAfter) + 4}
-                          textAnchor="start"
-                          fill="#b23a48"
-                          fontSize={14}
-                          fontWeight="bold"
-                        >
-                          M₂ = {fmt(pairedResults.meanAfter, 1)}
-                        </text>
-
-                        {/* Delta indicator */}
-                        <g transform={`translate(300, ${yScale((pairedResults.meanBefore + pairedResults.meanAfter) / 2) - 14})`}>
-                          <rect x={-45} y={-10} width={90} height={20} rx={10} fill="#b23a48" />
-                          <text x={0} y={4} textAnchor="middle" fill="#fff" fontSize={14} fontWeight="bold">
-                            Δ = {fmt(pairedResults.meanDiff, 1)}
-                          </text>
-                        </g>
                       </svg>
                     );
                   })()}
@@ -1379,7 +1326,7 @@ NPAR TESTS
                   </div>
                 </div>
 
-                <div className="chart-wrapper" tabIndex={0} role="region" aria-label="График парных измерений">
+                <div className="chart-wrapper">
                   {(() => {
                     const diffs = pairedData.map((p) => p.diff);
                     const ciLow = pairedResults.ciLower ?? 0;
@@ -1399,9 +1346,6 @@ NPAR TESTS
                       >
                         {/* H0 Zero Reference Line */}
                         <line x1={40} y1={zeroY} x2={560} y2={zeroY} stroke="#dc2626" strokeDasharray="4 4" strokeWidth={1.5} />
-                        <text x={45} y={zeroY - 6} fill="#dc2626" fontSize={14} fontWeight="bold">
-                          H₀: Δ = 0 (нулевой эффект)
-                        </text>
 
                         {/* Individual Difference Points with horizontal jitter */}
                         {pairedData.map((p) => {
@@ -1410,9 +1354,6 @@ NPAR TESTS
                           const color = p.diff < -0.1 ? "#524ba7" : p.diff > 0.1 ? "#e9b44c" : "#94a3b8";
                           return <circle key={p.id} cx={x} cy={y} r={3.5} fill={color} opacity={0.65} />;
                         })}
-                        <text x={160} y={202} textAnchor="middle" fill="var(--muted)" fontSize={14}>
-                          Индивидуальные разности Dᵢ (n = {pairedN})
-                        </text>
 
                         {/* 95% CI Whiskers and Mean Dot */}
                         {pairedResults.ciLower !== null && pairedResults.ciUpper !== null && (
@@ -1450,50 +1391,29 @@ NPAR TESTS
                               strokeWidth={2}
                             />
 
-                            <text
-                              x={465}
-                              y={yScaleD(pairedResults.meanDiff) + 4}
-                              fill="#524ba7"
-                              fontSize={14}
-                              fontWeight="bold"
-                            >
-                              ΔM = {fmt(pairedResults.meanDiff, 2)}
-                            </text>
-                            <text
-                              x={465}
-                              y={Math.min(yScaleD(pairedResults.ciUpper), yScaleD(pairedResults.meanDiff) - 18) + 4}
-                              fill="var(--ink)"
-                              fontSize={14}
-                            >
-                              ВГ: {fmt(pairedResults.ciUpper, 2)}
-                            </text>
-                            <text
-                              x={465}
-                              y={Math.max(yScaleD(pairedResults.ciLower), yScaleD(pairedResults.meanDiff) + 18) + 4}
-                              fill="var(--ink)"
-                              fontSize={14}
-                            >
-                              НГ: {fmt(pairedResults.ciLower, 2)}
-                            </text>
-                            <text x={440} y={202} textAnchor="middle" fill="var(--muted)" fontSize={14}>
-                              95% ДИ среднего изменения
-                            </text>
                           </g>
                         )}
                       </svg>
                     );
                   })()}
                 </div>
+                <div className="chart-values">
+                  <span>Разности · n = {pairedN}</span>
+                  <span>{pairedResults.ciLower === null || pairedResults.ciUpper === null
+                    ? "95% ДИ недоступен"
+                    : `95% ДИ [${fmt(pairedResults.ciLower, 2)}; ${fmt(pairedResults.ciUpper, 2)}]`}</span>
+                </div>
+                <p className="zero-reference">Пунктир показывает нулевое изменение (Δ = 0).</p>
               </div>
 
               {/* Battle Table: Paired vs Mistaken Independent */}
               <div className="battle-table-card">
                 <div className="battle-header">
-                  <span>БИТВА МОДЕЛЕЙ: ПАРНЫЙ КРИТЕРИЙ VS ОШИБОЧНЫЙ НЕЗАВИСИМЫЙ</span>
-                  <small>Выигрыш мощности за счёт контроля межиндивидуальной вариативности</small>
+                  <span>КАК МЕНЯЕТСЯ РЕЗУЛЬТАТ ПРИ УЧЁТЕ ПАР</span>
+                  <small>Сравнение парного анализа с расчётом без учёта связи замеров</small>
                 </div>
 
-                <div className="battle-table-wrapper" tabIndex={0} role="region" aria-label="Сравнение критериев">
+                <ScrollRegion className="battle-table-wrapper" role="region" aria-label="Сравнение критериев">
                   <table className="battle-table">
                     <thead>
                       <tr>
@@ -1553,7 +1473,7 @@ NPAR TESTS
                       </tr>
                     </tbody>
                   </table>
-                </div>
+                </ScrollRegion>
 
                 {/* Verdict note */}
                 <div
@@ -1565,7 +1485,7 @@ NPAR TESTS
                       : "alert-viol"
                   }`}
                 >
-                  <div className="verdict-icon">💡</div>
+                  <span className="verdict-icon" aria-hidden="true">∴</span>
                   <div className="verdict-text">
                     <strong>
                       {pairedResults.isDegenerate
@@ -1587,9 +1507,10 @@ NPAR TESTS
               </div>
 
               {/* Methodological Causality Warning Card */}
-              <div className="methodological-notes-card">
+              <details className="methodological-notes-card">
+                <summary>Что ещё могло повлиять на изменение?</summary>
                 <div className="method-note-item">
-                  <strong>⚠️ Методологическое ограничение: дизайн «До / После» в одной группе не доказывает причинно-следственную связь</strong>
+                  <strong>Дизайн «до / после» в одной группе не доказывает причинную связь.</strong>
                   <p>
                     Статистическая значимость изменения в парном t-тесте констатирует наличие внутрииндивидуального сдвига,
                     но <strong>не позволяет утверждать, что причиной изменения было именно ваше воздействие</strong> (тренинг, терапия, диета).
@@ -1598,7 +1519,7 @@ NPAR TESTS
                   <ul className="method-notes-list">
                     <li>
                       <strong>Регрессия к среднему (Regression to the mean):</strong> участники, отобранные по крайним высоким
-                      баллам тревожности/депрессии, при повторном замере статистически неизбежно демонстрируют более умеренные
+                      баллам тревожности/депрессии, при повторном замере в среднем могут показать более умеренные
                       баллы даже без какого-либо лечения (Galton, 1886; Campbell &amp; Stanley, 1963).
                     </li>
                     <li>
@@ -1619,7 +1540,7 @@ NPAR TESTS
                     контрольной группой (например, лист ожидания) и анализ межгруппового взаимодействия «Группа × Время» через смешанный ANOVA.</em>
                   </p>
                 </div>
-              </div>
+              </details>
             </div>
           </div>
         </div>
@@ -1775,6 +1696,10 @@ NPAR TESTS
                   <small>Пересечение площадей: {fmt(powerMetrics.overlap, 1)}%</small>
                 </div>
 
+                <div className="legend-items">
+                  <span className="legend-g1">Контроль</span>
+                  <span className="legend-effect">Воздействие</span>
+                </div>
                 <div className="overlap-svg-container">
                   <svg viewBox="0 0 600 220" className="overlap-svg" role="img" aria-label="Перекрытие распределений двух групп">
                     <defs>
@@ -1815,15 +1740,9 @@ NPAR TESTS
                       return (
                         <>
                           <path d={d1} fill={`url(#powerGrad1-${uniqueId})`} stroke="#524ba7" strokeWidth="2.5" />
-                          <path d={d2} fill={`url(#powerGrad2-${uniqueId})`} stroke="#38a9a0" strokeWidth="2.5" />
+                          <path d={d2} fill={`url(#powerGrad2-${uniqueId})`} stroke="#267870" strokeWidth="2.5" />
                           <line x1={center1} y1="40" x2={center1} y2="200" stroke="#524ba7" strokeDasharray="3 3" />
-                          <line x1={center2} y1="40" x2={center2} y2="200" stroke="#38a9a0" strokeDasharray="3 3" />
-                          <text x={center1 - 8} textAnchor="end" y="32" fill="#524ba7" fontSize={14} fontWeight="bold">
-                            Контроль
-                          </text>
-                          <text x={center2 + 8} y="32" fill="#15675e" fontSize={14} fontWeight="bold">
-                            Воздействие
-                          </text>
+                          <line x1={center2} y1="40" x2={center2} y2="200" stroke="#267870" strokeDasharray="3 3" />
                         </>
                       );
                     })()}
@@ -1853,7 +1772,7 @@ NPAR TESTS
                   </div>
 
                   <div className="metric-box">
-                    <span>ПРЕВОСХОДСТВО (CLES)</span>
+                    <span>CLES</span>
                     <strong>{fmt(powerMetrics.cles, 1)}%</strong>
                     <small>вероятность случайного превосходства (McGraw & Wong, 1992)</small>
                   </div>
@@ -1875,9 +1794,10 @@ NPAR TESTS
                   </p>
                 </div>
 
-                <div className="methodological-notes-card">
+                <details className="methodological-notes-card">
+                  <summary>Допущения модели и расчёт мощности</summary>
                   <div className="method-note-item">
-                    <strong>📐 Допущения и расчёт мощности по нецентральному t-распределению (Cohen, 1988; Faul et al., 2007):</strong>
+                    <strong>Допущения и расчёт мощности по нецентральному t-распределению (Cohen, 1988; Faul et al., 2007):</strong>
                     <p>
                       Расчёт мощности и минимального объёма выборки n для двухвыборочного критерия Стьюдента основан на
                       численном интегрировании нецентрального t-распределения с числом степеней свободы ν = 2n − 2 и параметром нецентральности
@@ -1890,7 +1810,7 @@ NPAR TESTS
                     </p>
                   </div>
                   <div className="method-note-item">
-                    <strong>📊 Вероятностные метрики величины эффекта (Cohen, 1988; McGraw &amp; Wong, 1992):</strong>
+                    <strong>Вероятностные метрики величины эффекта (Cohen, 1988; McGraw &amp; Wong, 1992):</strong>
                     <p>
                       Показатели Cohen’s U₃, CLES (вероятность превосходства) и OVL (коэффициент перекрытия) описывают
                       различия непрерывных распределений на вероятностном языке. Показатель NNT (число лечимых пациентов)
@@ -1899,7 +1819,7 @@ NPAR TESTS
                       методологически некорректен (Furukawa &amp; Leucht, 2011; Kraemer &amp; Kupfer, 2006).
                     </p>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
           </div>
@@ -2023,8 +1943,8 @@ NPAR TESTS
                 <div className="visual-card-title">
                   <span>ДИАГРАММА РАССЕЯНИЯ С ЛИНИЕЙ РЕГРЕССИИ OLS</span>
                   <div className="legend-items">
-                    <span className="legend-norm">● Наблюдения ({corrN})</span>
-                    {hasOutlier && <span className="legend-outlier">★ Точка-убийца</span>}
+                    <span className="legend-norm">Наблюдения ({corrN})</span>
+                    {hasOutlier && <span className="legend-outlier">Выброс</span>}
                   </div>
                 </div>
 
@@ -2066,9 +1986,6 @@ NPAR TESTS
                                 <g key={idx}>
                                   <circle cx={sx} cy={sy} r="9" fill="#c74b35" opacity="0.3" />
                                   <circle cx={sx} cy={sy} r="6" fill="#c74b35" stroke="#fff" strokeWidth="2" />
-                                  <text x={sx > 350 ? sx - 10 : sx + 10} textAnchor={sx > 350 ? "end" : "start"} y={sy + 4} fill="#c74b35" fontSize={14} fontWeight="bold">
-                                    Выброс
-                                  </text>
                                 </g>
                               );
                             }
@@ -2154,7 +2071,7 @@ NPAR TESTS
                   </label>
                 </div>
 
-                <div className="items-table-scroll" tabIndex={0} role="region" aria-label="Пункты шкалы">
+                <ScrollRegion className="items-table-scroll" role="region" aria-label="Пункты шкалы">
                   <table className="items-table">
                     <thead>
                       <tr>
@@ -2168,16 +2085,18 @@ NPAR TESTS
                       {scaleItemsList.map((item) => (
                         <tr key={item.id} className={!item.active ? "item-disabled" : ""}>
                           <td>
-                            <input
-                              type="checkbox"
-                              aria-label={`Включить пункт ${item.id}`}
-                              checked={item.active}
-                              onChange={(e) =>
-                                setScaleItemsList((list) =>
-                                  list.map((it) => (it.id === item.id ? { ...it, active: e.target.checked } : it))
-                                )
-                              }
-                            />
+                            <label>
+                              <input
+                                type="checkbox"
+                                aria-label={`Включить пункт ${item.id}`}
+                                checked={item.active}
+                                onChange={(e) =>
+                                  setScaleItemsList((list) =>
+                                    list.map((it) => (it.id === item.id ? { ...it, active: e.target.checked } : it))
+                                  )
+                                }
+                              />
+                            </label>
                           </td>
                           <td>
                             <span>{item.text}</span>
@@ -2212,7 +2131,7 @@ NPAR TESTS
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </ScrollRegion>
               </div>
 
               {/* Spearman-Brown Prophecy Card */}
@@ -2282,7 +2201,7 @@ NPAR TESTS
                 </div>
 
                 {/* Item-Total Statistics Table */}
-                <div className="item-analysis-table-wrapper" tabIndex={0} role="region" aria-label="Анализ пунктов">
+                <ScrollRegion className="item-analysis-table-wrapper" role="region" aria-label="Анализ пунктов">
                   <span className="table-subtitle">ТАБЛИЦА АНАЛИЗА ПУНКТОВ (ITEM ANALYSIS):</span>
                   <table className="battle-table">
                     <thead>
@@ -2317,7 +2236,7 @@ NPAR TESTS
                       })}
                     </tbody>
                   </table>
-                </div>
+                </ScrollRegion>
 
                 {/* Norms Standardizer */}
                 <div className="norms-calculator-block">
