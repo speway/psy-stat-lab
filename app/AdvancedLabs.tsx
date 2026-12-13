@@ -505,7 +505,7 @@ function formatP(p: number) {
   return `= ${p.toFixed(3).replace(".", ",")}`;
 }
 
-type AdvancedSection = "methods" | "models" | "psychometrics" | "multivariate";
+type AdvancedSection = "cluster" | "methods" | "models" | "psychometrics" | "multivariate";
 
 export default function AdvancedLabs({ section }: { section: AdvancedSection }) {
   const [family, setFamily] = useState<"all" | MethodFamily>("all");
@@ -569,30 +569,20 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
   const loadings = rotation === "oblimin" ? loadingsOblimin : loadingsVarimax;
   const itemNames = ["Тревога 1", "Тревога 2", "Тревога 3", "Избегание 1", "Избегание 2", "Избегание 3", "Соматизация 1", "Соматизация 2"];
 
-  const analysisPoints = standardized ? standardizePoints(clusterPoints) : clusterPoints;
-  const clusterResult = useMemo(() => kMeans(analysisPoints, clusterK), [analysisPoints, clusterK]);
+  const analysisPoints = useMemo(() => section !== "cluster" ? [] : standardized ? standardizePoints(clusterPoints) : clusterPoints, [section, standardized]);
+  const clusterResult = useMemo(() => section === 'cluster' ? kMeans(analysisPoints, clusterK) : {assignments: [], wcss: 0}, [section, analysisPoints, clusterK]);
   const clusterSilhouette = useMemo(
-    () => silhouette(analysisPoints, clusterResult.assignments),
+    () => analysisPoints.length ? silhouette(analysisPoints, clusterResult.assignments) : 0,
     [analysisPoints, clusterResult.assignments],
   );
-  const elbow = useMemo(() => Array.from({ length: 6 }, (_, index) => kMeans(analysisPoints, index + 1).wcss), [analysisPoints]);
+  const elbow = useMemo(() => analysisPoints.length ? Array.from({ length: 6 }, (_, index) => kMeans(analysisPoints, index + 1).wcss) : [0], [analysisPoints]);
   const elbowMax = elbow[0];
   const clusterColors = ["#524ba7", "#e9b44c", "#38a9a0", "#d2769a", "#6baec5", "#8d79d8"];
 
   return (
     <>
       {section === "methods" && <section className="hypothesis-section" id="hypotheses">
-        <div className="advanced-heading">
-          <div>
-            <p className="section-index">02.1 — ГИПОТЕЗЫ И КРИТЕРИИ</p>
-            <h2>ФОРМУЛИРУЙ<br /><span>ТОЧНО</span></h2>
-          </div>
-          <p>
-            Хорошая гипотеза говорит о параметре генеральной совокупности, а не
-            пересказывает будущее p-значение. Выбери метод и проверь формулировки,
-            предпосылки, ловушки и путь в SPSS и jamovi.
-          </p>
-        </div>
+
 
         <div className="hypothesis-rules">
           {[
@@ -675,21 +665,11 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
       </section>}
 
       {section === "models" && <section className="anova-section" id="anova">
-        <div className="advanced-heading light-heading">
-          <div>
-            <p className="section-index light">03.1 — ДИСПЕРСИЯ И ANOVA</p>
-            <h2>РАЗЛОЖИ<br /><span>РАЗБРОС</span></h2>
-          </div>
-          <p>
-            ANOVA сравнивает вариативность между групповыми средними с шумом
-            внутри групп. Разводи средние и меняй внутригрупповое SD: F, p и
-            размер эффекта пересчитываются сразу.
-          </p>
-        </div>
+
 
         <div className="anova-lab">
           <aside className="anova-controls">
-            <div className="control-heading"><span>ПАРАМЕТРЫ МОДЕЛИ</span><em>3 группы</em></div>
+            <div className="control-heading"><span>Параметры модели</span><em>3 группы</em></div>
             {groupMeans.map((mean, index) => (
               <label key={index}>
                 <span><b>Среднее группы {String.fromCharCode(65 + index)}</b><output>{mean}</output></span>
@@ -759,25 +739,17 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
         </div>
 
         <div className="anova-logic">
-          <article><span>H₀</span><p>μA = μB = μC — все генеральные средние равны.</p></article>
-          <article><span>H₁</span><p>Хотя бы одно среднее отличается. Не обязательно все три.</p></article>
+          <article><span>Сравнения Тьюки</span><p>Три пары образуют одно семейство сравнений. Оцените разности и проверьте скорректированные p в выводе программы.</p></article>
+          <article><span>Разности средних</span>{[[0, 1], [0, 2], [1, 2]].map(([a, b]) => (
+            <p key={a + "-" + b}>{String.fromCharCode(65 + a)} − {String.fromCharCode(65 + b)} = {(anova.groupMeans[a] - anova.groupMeans[b]).toFixed(1).replace(".", ",")}</p>
+          ))}</article>
           <article><span>ПОСЛЕ F</span><p>{anova.p < 0.05 ? "Общий тест значим: нужны запланированные контрасты или post hoc с поправкой." : "Общий тест незначим: не превращай отдельные попарные p в охоту за удачей."}</p></article>
           <article><span>ПРЕДПОСЫЛКИ</span><p>Независимость, остатки, выбросы, Ливинь. При неравных дисперсиях — Welch ANOVA + Games–Howell.</p></article>
         </div>
       </section>}
 
       {section === "psychometrics" && <section className="norms-section" id="scales">
-        <div className="advanced-heading">
-          <div>
-            <p className="section-index">04.2 — НОРМИРОВАНИЕ</p>
-            <h2>ИЗ СЫРОГО<br /><span>В СТАНДАРТНЫЙ</span></h2>
-          </div>
-          <p>
-            Один и тот же результат можно выразить в z, T-баллах, стэнах и
-            процентильном ранге. Формула переводит шкалу; смысл появляется
-            только рядом с качественной нормативной выборкой.
-          </p>
-        </div>
+
 
         <div className="norm-lab">
           <div className="norm-controls">
@@ -800,8 +772,9 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
             <div className="score-results">
               <article><span>z-БАЛЛ</span><strong>{z.toFixed(2).replace(".", ",")}</strong><p>{Math.abs(z).toFixed(2).replace(".", ",")} SD {z >= 0 ? "выше" : "ниже"} среднего</p></article>
               <article><span>T-БАЛЛ</span><strong>{tScore.toFixed(1).replace(".", ",")}</strong><p>M = 50 · SD = 10</p></article>
-              <article><span>СТЭН</span><strong>{sten}</strong><p>10 категорий · M ≈ 5,5 · SD ≈ 2</p></article>
-              <article><span>ПРОЦЕНТИЛЬ*</span><strong>{percentile.toFixed(0)}</strong><p>примерно выше {percentile.toFixed(0)}% нормы</p></article>
+              <article><span>Стен</span><strong>{sten}</strong><p>10 категорий · M ≈ 5,5 · SD ≈ 2</p></article>
+              <article><span>Стенайн</span><strong>{Math.max(1,Math.min(9,Math.round(5+2*z)))}</strong><p>9 категорий · M ≈ 5 · SD ≈ 2</p></article>
+              <article><span>Процентиль*</span><strong>{percentile.toFixed(0)}</strong><p>примерно выше {percentile.toFixed(0)}% нормы</p></article>
             </div>
             <p className="norm-note">* Процентиль здесь рассчитан по нормальной модели. Для реальной методики лучше использовать эмпирические нормы, актуальные для нужной популяции, возраста, языка и процедуры обследования.</p>
           </div>
@@ -809,17 +782,7 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
       </section>}
 
       {section === "multivariate" && <section className="multivariate-section" id="multivariate">
-        <div className="advanced-heading light-heading">
-          <div>
-            <p className="section-index light">05.1 — ФАКТОРЫ И КЛАСТЕРЫ</p>
-            <h2>СТРУКТУРА<br /><span>И ГРУППЫ</span></h2>
-          </div>
-          <p>
-            Факторный анализ ищет скрытые измерения среди переменных. Кластерный
-            анализ ищет похожие объекты среди наблюдений. Это разные вопросы — и
-            ни один не создаёт психологический смысл автоматически.
-          </p>
-        </div>
+
 
         <div className="terminology-alert">
           <b>НЕ ПУТАТЬ</b>
@@ -879,6 +842,8 @@ export default function AdvancedLabs({ section }: { section: AdvancedSection }) 
           <article><span>CFA</span><h4>Подтверждающий анализ</h4><p>Проверяет заранее заданную факторную структуру и требует отдельной оценки соответствия модели.</p></article>
         </div>
 
+        </section>}
+      {section === "cluster" && <section className="multivariate-section">
         <div className="cluster-lab" id="cluster">
           <div className="cluster-head">
             <div><span className="lab-number">05.1b</span><h3>Кластерный анализ</h3></div>

@@ -2,24 +2,12 @@
 @import "./styles/workbench.css";
 @import "./styles/advanced.css";
 @import "./styles/base.css";
-@import "./styles/navigation.css";
-@import "./styles/home.css";
-@import "./styles/lessons.css";
-@import "./styles/sections.css";
 @import "./styles/sandbox.css";
 
+@import './styles/studio.css';
+
 :root {
-  --paper: #f3f4fa;
-  --paper-2: #fbfbff;
-  --ink: #151933;
-  --wine: #312d74;
-  --wine-2: #524ba7;
-  --rose: #aaa4e3;
-  --rose-soft: #dedbf4;
-  --sage: #7bc5c0;
-  --mustard: #e9b44c;
   --blue: #6baec5;
-  --muted: #50536b;
   --gutter: max(clamp(16px, 4.5vw, 72px), (100% - 1320px) / 2);
   --section-space: clamp(32px, 4vw, 64px);
   --heading: clamp(1.8rem, 3.65vw, 3.65rem);
@@ -28,7 +16,6 @@
   --label: 0.75rem;
   --control: 0.875rem;
   --note: 0.9375rem;
-  --line: rgba(49, 45, 116, 0.22);
 }
 
 @media (max-width: 1120px) {

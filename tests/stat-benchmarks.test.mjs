@@ -80,7 +80,7 @@ test("Independent reviewer small-n non-central t benchmarks (d=2, alpha=0.05)", 
   // Source: Independent verification benchmark, exact non-central t distribution
   // Parameter: delta = 2 * sqrt(n / 2), df = 2n - 2, alpha = 0.05
   // Tolerance: 5e-4 (0.05%)
-  
+
   // 1. Two-tailed:
   // n = 4 (df=6, delta=2*sqrt(2) ≈ 2.8284): exact power = 0.656876 -> 65.69%
   const p4 = computePowerMetrics({ d: 2.0, n: 4, alpha: 0.05, isTwoTailed: true });
@@ -111,7 +111,7 @@ test("Independent reviewer small-n non-central t benchmarks (d=2, alpha=0.05)", 
 test("G*Power 3 (Faul et al., 2007) and R power.t.test benchmarks across varying n, alpha, and tails", () => {
   // Source: Faul et al. (2007), Behavior Research Methods 39(2), 175-191 & R power.t.test
   // Tolerance: 5e-4
-  
+
   // Point A: Moderate effect d=0.5, n=30, alpha=0.05, two-tailed -> Power = 0.477897 (47.79%)
   const ptA = computePowerMetrics({ d: 0.5, n: 30, alpha: 0.05, isTwoTailed: true });
   assert.ok(Math.abs(ptA.power - 0.477897) < 0.0005, `Point A expected 47.79%, got ${(ptA.power * 100).toFixed(4)}%`);
@@ -141,7 +141,7 @@ test("G*Power 3 (Faul et al., 2007) and R power.t.test benchmarks across varying
 test("Cohen (1988) sample size tables for independent t-test (Table 2.4.1, p. 55)", () => {
   // Source: Jacob Cohen (1988). Statistical Power Analysis for the Behavioral Sciences (2nd ed.).
   // Table 2.4.1, p. 55 gives n per group for two-sample t test at alpha = 0.05
-  
+
   // Moderate effect d = 0.5:
   // Cohen Table 2.4.1 gives n = 64 for power = 0.80 and n = 86 for power = 0.90
   const med = computePowerMetrics({ d: 0.5, n: 64, alpha: 0.05, isTwoTailed: true });
@@ -529,4 +529,34 @@ test("Paired samples generator and independent contrast: SE reduction via correl
   assert.ok(tests.independentContrast !== null);
   assert.ok(tests.independentContrast.seReductionPct > 40, "SE reduction must exceed 40% with r ~ 0.80");
   assert.ok(tests.seDiff < tests.independentContrast.seIndep, "SE paired must be lower than SE independent");
+});
+import { lessons, methods } from "../app/course.ts";
+import { glossary } from "../app/glossary.ts";
+
+test("Every course method has an explicit contrast, trap and practical exit", () => {
+  assert.equal(new Set(lessons.map(l => l.href)).size, 14);
+  assert.deepEqual(new Set(lessons.flatMap(l => l.keys)), new Set(Object.keys(methods)));
+  for (const lesson of lessons) {
+    assert.ok(lesson.intro && lesson.keys.length && lesson.guide && lesson.answer && lesson.check);
+    for (const key of lesson.keys) {
+      const { h0, h1, trap, apa, plain } = methods[key];
+      assert.ok(h0 && h1 && h0 !== h1 && trap && apa && plain, key);
+    }
+  }
+});
+
+test("Each lesson term has a definition and a distinct psychology example", () => {
+  assert.ok(Object.keys(glossary).length >= 25);
+  for (const term of lessons.flatMap(l => l.terms)) {
+    const [definition, example] = glossary[term];
+    assert.ok(definition && example && definition !== example, term);
+  }
+});
+
+test("Density, beta symmetry, reproducible sample summary and localized digits", () => {
+  assert.ok(Math.abs(normalPdf(0) - 1 / Math.sqrt(2 * Math.PI)) < 1e-12);
+  assert.ok(Math.abs(regularizedBeta(0.5, 2, 2) - 0.5) < 1e-12);
+  const sample = () => generateSample(20, 50, 5, 0, 0, 42);
+  assert.deepEqual(computeSampleStats(sample()), computeSampleStats(sample()));
+  assert.equal(fmt(1.25), "1,25");
 });

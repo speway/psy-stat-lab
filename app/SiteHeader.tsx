@@ -1,43 +1,64 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
 import { navigation } from "./navigation";
+import { lessons } from "./course";
+import { Meter, useProgress } from "./Shared";
 
 export default function SiteHeader() {
+  const dialog = useRef<HTMLDialogElement>(null);
   const path = usePathname();
-  const [open, setOpen] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const current = navigation.find((item) => item.href === path);
-
+  const { done } = useProgress();
+  const routes = navigation.map((n) => (
+    <a
+      key={n.view}
+      aria-current={path === n.href ? "page" : undefined}
+      href={n.href}
+    >
+      {n.label}
+    </a>
+  ));
   return (
-    <header className="site-header" onBlur={(event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-    }} onKeyDown={(event) => {
-      if (event.key === "Escape" && open) {
-        setOpen(false);
-        toggle.current?.focus();
-      }
-    }}>
-      <a className="skip-link" href="#content">К содержанию</a>
-      <Link className="brand" href="/" aria-label="СтатЛаб — на главную"
-        aria-current={path === "/" ? "page" : undefined} onClick={() => setOpen(false)}>
-        <span className="brand-mark" aria-hidden="true">Σ</span>
-        <span><strong>СТАТЛАБ</strong><small>психология × данные</small></span>
-      </Link>
-      <button type="button" className="menu-toggle" ref={toggle} aria-expanded={open}
-        aria-label={open ? "Закрыть меню" : `Разделы, сейчас — ${current?.label ?? "Главная"}`}
-        aria-controls="sections" onClick={() => setOpen(!open)}>
-        {open ? "Закрыть меню" : current?.label ?? "Разделы"}
-        <span aria-hidden="true">{open ? "×" : "☰"}</span>
-      </button>
-      <nav id="sections" aria-label="Основная навигация" data-open={open}>
-        {navigation.map(({ href, label }) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-            onClick={() => setOpen(false)}>{label}</Link>
+    <header className="chrome">
+      <div>
+        <Link href="/" className="wordmark">
+          <span>Σ</span>СтатЛаб
+        </Link>
+        <nav>{routes}</nav>
+        <button
+          onClick={() => dialog.current?.showModal()}
+          aria-haspopup="dialog"
+        >
+          ☰ Курс
+        </button>
+        <button
+          className="theme"
+          aria-label="Сменить тему"
+          onClick={() => {
+            const root = document.documentElement;
+            root.dataset.theme =
+              root.dataset.theme === "observatory" ? "studio" : "observatory";
+            try {
+              localStorage.setItem("psy-stat-lab-theme", root.dataset.theme);
+            } catch {}
+          }}
+        >
+          <span>☾</span>
+          <span>☀</span>
+        </button>
+      </div>
+      <dialog ref={dialog} aria-label="Оглавление курса">
+        <button onClick={() => dialog.current?.close()}>Закрыть ×</button>
+        <nav>{routes}</nav>
+        <Meter />
+        {lessons.map((l) => (
+          <a href={l.href} key={l.id}>
+            {l.id}　{l.title} {done.includes(l.id) ? "✓" : ""}
+          </a>
         ))}
-      </nav>
+      </dialog>
     </header>
   );
 }

@@ -200,7 +200,7 @@ const experiments = [
 
 type Experiment = (typeof experiments)[number][0];
 
-export default function StatSandbox({ initialTab = "dual" }: { initialTab?: Experiment } = {}) {
+export default function StatSandbox({ initialTab = "dual", embedded = false }: { initialTab?: Experiment; embedded?: boolean } = {}) {
   const [activeTab, setActiveTab] = useState<Experiment>(initialTab);
   const [group, setGroup] = useState(1);
   const [showResults, setShowResults] = useState(false);
@@ -628,7 +628,7 @@ NPAR TESTS
   return (
     <section className="stat-sandbox-root" id="sandbox">
       <h2 className="sr-only">Эксперименты</h2>
-      <div className="sandbox-tabs" role="tablist" aria-label="Разделы песочницы">
+      <div hidden={embedded} className="sandbox-tabs" role="tablist" aria-label="Разделы песочницы">
         {experiments.map(([id, label], index) => (
           <button type="button" key={id} id={`experiment-${id}`} role="tab"
             aria-selected={activeTab === id} aria-controls="experiment-panel"
@@ -651,7 +651,7 @@ NPAR TESTS
           </button>
         ))}
       </div>
-      <div onInput={() => setResetNotice("")} role="tabpanel" id="experiment-panel" aria-labelledby={`experiment-${activeTab}`}
+      <div onInput={() => setResetNotice("")} role={embedded ? "region" : "tabpanel"} id="experiment-panel" aria-label={embedded ? experiments.find(([id]) => id === activeTab)?.[1] : undefined} aria-labelledby={embedded ? undefined : `experiment-${activeTab}`}
         data-results={showResults} tabIndex={0}>
         {(activeTab === "dual" || activeTab === "paired") && (
           <div className="presets-bar">
@@ -884,8 +884,8 @@ NPAR TESTS
                   <svg viewBox="0 0 600 200" className="density-svg" role="img" aria-label="Распределения двух групп и линии средних">
                     <defs>
                       <linearGradient id={`grad1-${uniqueId}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#524ba7" stopOpacity="0.45" />
-                        <stop offset="100%" stopColor="#524ba7" stopOpacity="0.05" />
+                        <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.45" />
+                        <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.05" />
                       </linearGradient>
                       <linearGradient id={`grad2-${uniqueId}`} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#e9b44c" stopOpacity="0.45" />
@@ -924,11 +924,11 @@ NPAR TESTS
 
                       return (
                         <>
-                          <path d={pathD1} fill={`url(#grad1-${uniqueId})`} stroke="#524ba7" strokeWidth="2.5" />
-                          <path d={pathD2} fill={`url(#grad2-${uniqueId})`} stroke="#a86a09" strokeWidth="2.5" />
+                          <path d={pathD1} fill={`url(#grad1-${uniqueId})`} stroke="var(--accent)" strokeWidth="2.5" />
+                          <path d={pathD2} fill={`url(#grad2-${uniqueId})`} stroke="var(--caution)" strokeWidth="2.5" />
                           {/* Mean tick lines */}
-                          <line x1={meanX1} y1="20" x2={meanX1} y2="180" stroke="#524ba7" strokeWidth="2" strokeDasharray="4 2" />
-                          <line x1={meanX2} y1="20" x2={meanX2} y2="180" stroke="#a86a09" strokeWidth="2" strokeDasharray="4 2" />
+                          <line x1={meanX1} y1="20" x2={meanX1} y2="180" stroke="var(--accent)" strokeWidth="2" strokeDasharray="4 2" />
+                          <line x1={meanX2} y1="20" x2={meanX2} y2="180" stroke="var(--caution)" strokeWidth="2" strokeDasharray="4 2" />
                         </>
                       );
                     })()}
@@ -1252,7 +1252,7 @@ NPAR TESTS
                         {pairedData.map((p) => {
                           const y1 = yScale(p.before);
                           const y2 = yScale(p.after);
-                          const color = p.diff < -0.1 ? "#524ba7" : p.diff > 0.1 ? "#e9b44c" : "#94a3b8";
+                          const color = p.diff < -0.1 ? "var(--accent)" : p.diff > 0.1 ? "#e9b44c" : "#94a3b8";
                           return (
                             <g key={p.id} className="participant-trajectory">
                               <line
@@ -1276,14 +1276,14 @@ NPAR TESTS
                           y1={yScale(pairedResults.meanBefore)}
                           x2={xAfter}
                           y2={yScale(pairedResults.meanAfter)}
-                          stroke="#b23a48"
+                          stroke="var(--trap)"
                           strokeWidth={4.5}
                         />
                         <circle
                           cx={xBefore}
                           cy={yScale(pairedResults.meanBefore)}
                           r={6.5}
-                          fill="#b23a48"
+                          fill="var(--trap)"
                           stroke="#fff"
                           strokeWidth={2}
                         />
@@ -1291,7 +1291,7 @@ NPAR TESTS
                           cx={xAfter}
                           cy={yScale(pairedResults.meanAfter)}
                           r={6.5}
-                          fill="#b23a48"
+                          fill="var(--trap)"
                           stroke="#fff"
                           strokeWidth={2}
                         />
@@ -1351,7 +1351,7 @@ NPAR TESTS
                         {pairedData.map((p) => {
                           const y = yScaleD(p.diff);
                           const x = 160 + Math.sin(p.id * 4.3) * 70;
-                          const color = p.diff < -0.1 ? "#524ba7" : p.diff > 0.1 ? "#e9b44c" : "#94a3b8";
+                          const color = p.diff < -0.1 ? "var(--accent)" : p.diff > 0.1 ? "#e9b44c" : "#94a3b8";
                           return <circle key={p.id} cx={x} cy={y} r={3.5} fill={color} opacity={0.65} />;
                         })}
 
@@ -1363,7 +1363,7 @@ NPAR TESTS
                               y1={yScaleD(pairedResults.ciLower)}
                               x2={440}
                               y2={yScaleD(pairedResults.ciUpper)}
-                              stroke="#524ba7"
+                              stroke="var(--accent)"
                               strokeWidth={3}
                             />
                             <line
@@ -1371,7 +1371,7 @@ NPAR TESTS
                               y1={yScaleD(pairedResults.ciUpper)}
                               x2={455}
                               y2={yScaleD(pairedResults.ciUpper)}
-                              stroke="#524ba7"
+                              stroke="var(--accent)"
                               strokeWidth={2}
                             />
                             <line
@@ -1379,14 +1379,14 @@ NPAR TESTS
                               y1={yScaleD(pairedResults.ciLower)}
                               x2={455}
                               y2={yScaleD(pairedResults.ciLower)}
-                              stroke="#524ba7"
+                              stroke="var(--accent)"
                               strokeWidth={2}
                             />
                             <circle
                               cx={440}
                               cy={yScaleD(pairedResults.meanDiff)}
                               r={6}
-                              fill="#524ba7"
+                              fill="var(--accent)"
                               stroke="#fff"
                               strokeWidth={2}
                             />
@@ -1704,8 +1704,8 @@ NPAR TESTS
                   <svg viewBox="0 0 600 220" className="overlap-svg" role="img" aria-label="Перекрытие распределений двух групп">
                     <defs>
                       <linearGradient id={`powerGrad1-${uniqueId}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#524ba7" stopOpacity="0.5" />
-                        <stop offset="100%" stopColor="#524ba7" stopOpacity="0.1" />
+                        <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.5" />
+                        <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.1" />
                       </linearGradient>
                       <linearGradient id={`powerGrad2-${uniqueId}`} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#7bc5c0" stopOpacity="0.5" />
@@ -1739,9 +1739,9 @@ NPAR TESTS
 
                       return (
                         <>
-                          <path d={d1} fill={`url(#powerGrad1-${uniqueId})`} stroke="#524ba7" strokeWidth="2.5" />
+                          <path d={d1} fill={`url(#powerGrad1-${uniqueId})`} stroke="var(--accent)" strokeWidth="2.5" />
                           <path d={d2} fill={`url(#powerGrad2-${uniqueId})`} stroke="#267870" strokeWidth="2.5" />
-                          <line x1={center1} y1="40" x2={center1} y2="200" stroke="#524ba7" strokeDasharray="3 3" />
+                          <line x1={center1} y1="40" x2={center1} y2="200" stroke="var(--accent)" strokeDasharray="3 3" />
                           <line x1={center2} y1="40" x2={center2} y2="200" stroke="#267870" strokeDasharray="3 3" />
                         </>
                       );
@@ -1973,7 +1973,7 @@ NPAR TESTS
                             y1={toSvgY(yStart)}
                             x2={toSvgX(xEnd)}
                             y2={toSvgY(yEnd)}
-                            stroke="#524ba7"
+                            stroke="var(--accent)"
                             strokeWidth="2.5"
                           />
 
@@ -1995,7 +1995,7 @@ NPAR TESTS
                                 cx={sx}
                                 cy={sy}
                                 r="4"
-                                fill="#524ba7"
+                                fill="var(--accent)"
                                 opacity="0.75"
                               />
                             );

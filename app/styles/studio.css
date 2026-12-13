@@ -1,0 +1,732 @@
+html:root {
+  --paper: #f7f8fa;
+  --paper-2: #fff;
+  --border: #e2e8f0;
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #1d4ed8;
+  --signal: #059669;
+  --caution: #d97706;
+  --trap: #e11d48;
+  --on-accent: white;
+  --soft: color-mix(in srgb, var(--accent) 9%, var(--paper-2));
+  --wine: #1e3a75;
+  --wine-2: var(--accent);
+  --rose-soft: var(--soft);
+  --rose: #93b4fa;
+  --mustard: #fbbf24;
+  --sage: #6ee7b7;
+  --line: var(--border);
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--accent);
+}
+html[data-theme="observatory"]:root {
+  color-scheme: dark;
+  --paper: #0b1120;
+  --paper-2: #111a2e;
+  --border: #22304a;
+  --ink: #f1f5f9;
+  --muted: #b7c6dc;
+  --accent: #60a5fa;
+  --on-accent: #0b1120;
+  --signal: #34d399;
+  --caution: #fbbf24;
+  --trap: #fb7185;
+}
+.chrome {
+  background: var(--paper-2);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.chrome > div,
+.chrome nav,
+.pair,
+.actions,
+.choices,
+.site-footer,
+.wordmark,
+.terms {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.chrome > div,
+.studio,
+.site-footer {
+  width: min(1220px, 92%);
+  margin-inline: auto;
+}
+.chrome > div {
+  height: 72px;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.chrome nav {
+  margin: auto;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wordmark {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  gap: 8px;
+  margin-right: auto;
+}
+.wordmark span,
+.footer-brand span {
+  font: bold 24px Georgia;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 10px;
+  padding: 4px 9px;
+}
+.chrome nav a,
+.chrome dialog > a {
+  padding: 10px 8px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.chrome nav a:is(:hover, [aria-current]),
+.chrome dialog > a:hover {
+  background: var(--soft);
+  color: var(--accent);
+}
+.chrome dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  max-height: 100dvh;
+  height: 100dvh;
+  width: min(420px, 100%);
+  padding: 24px;
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.chrome dialog::backdrop {
+  background: #02061777;
+}
+.chrome dialog > a {
+  display: block;
+}
+.chrome dialog button {
+  margin-bottom: 16px;
+}
+.chrome dialog nav {
+  margin-bottom: 16px;
+}
+.theme {
+  font-size: 22px !important;
+  padding: 3px !important;
+}
+.theme span + span,
+[data-theme="observatory"] .theme span:first-child {
+  display: none;
+}
+[data-theme="observatory"] .theme span + span {
+  display: inline;
+}
+.studio {
+  padding-block: 44px 72px;
+  min-height: 80vh;
+}
+.studio h1,
+.studio h2,
+.studio h3 {
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+.studio h1 {
+  font-size: clamp(32px, 4vw, 52px);
+  margin: 12px 0 22px;
+}
+.studio h2 {
+  font-size: clamp(22px, 2vw, 29px);
+  margin: 12px 0;
+}
+.studio h3 {
+  font-size: 21px;
+  margin: 10px 0;
+}
+.studio :where(p) {
+  margin: 10px 0;
+  color: var(--muted);
+}
+.eyebrow,
+.meter {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.eyebrow {
+  color: var(--accent);
+  letter-spacing: 0.025em;
+}
+.welcome {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  gap: 6%;
+  margin: 12px 0 48px;
+}
+.welcome h1 {
+  font:
+    normal clamp(52px, 5.7vw, 82px)/1.02 var(--font-pt-serif),
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+}
+.welcome p,
+.lesson > p {
+  font-size: clamp(17px, 1.5vw, 20px);
+  max-width: 65ch;
+}
+.welcome .actions {
+  margin-top: 26px;
+}
+.sheet,
+.lab > section {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(20px, 2.2vw, 32px);
+  background: var(--paper-2);
+  margin-block: 20px;
+  color: var(--ink);
+}
+.sheet > :first-child {
+  margin-top: 0;
+}
+.sheet > :last-child {
+  margin-bottom: 0;
+}
+.road,
+.hypothesis,
+.steps,
+.fields {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.road .sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  margin-bottom: 0;
+}
+.road h3 {
+  flex: 1;
+  margin: 20px 0 28px;
+}
+.road a span:last-child {
+  color: var(--muted);
+  font-size: 14px;
+}
+.road a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.meter progress {
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  width: 100%;
+  margin-top: 6px;
+  overflow: hidden;
+  background: var(--border);
+}
+progress::-webkit-progress-bar {
+  background: var(--border);
+}
+progress::-webkit-progress-value {
+  background: var(--signal);
+}
+.pair,
+.site-footer {
+  justify-content: space-between;
+}
+.curve svg {
+  margin: 18px auto 8px;
+  width: 100%;
+}
+.curve b:first-child,
+.hypothesis strong,
+.exit a,
+.curve a {
+  color: var(--accent);
+}
+.curve b + b {
+  color: color-mix(in srgb, var(--signal) 70%, var(--ink));
+}
+.curve label {
+  display: block;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.curve output {
+  float: right;
+  font-weight: bold;
+  color: var(--ink);
+}
+.sheet input[type="range"] {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  cursor: pointer;
+}
+.actions,
+.choices {
+  margin-block: 18px;
+}
+.actions h3 {
+  margin-right: auto;
+}
+.choices {
+  gap: 6px;
+}
+.chrome button,
+.studio :is(button, .actions a, select, .fields input) {
+  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--paper-2);
+  color: var(--ink);
+  line-height: 1.4;
+  font-size: 14px;
+  font-weight: 650;
+  max-width: 100%;
+}
+.studio .choices button {
+  border-radius: 30px;
+}
+.studio
+  :is(button, .actions a):is(
+    :hover,
+    :focus-visible,
+    [aria-pressed="true"],
+    .primary
+  ),
+.chrome button:hover,
+.studio
+  .lab
+  button:is(
+    :hover,
+    :focus-visible,
+    .active,
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-current="true"]
+  ) {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.studio .actions .primary:hover {
+  background: var(--ink);
+  color: var(--paper-2);
+}
+.studio .lab button:is(:hover, .active, [aria-pressed="true"]) * {
+  color: inherit;
+}
+.studio button[aria-expanded],
+.studio button[aria-expanded]:hover {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.lesson {
+  margin-top: 36px;
+}
+.hypothesis {
+  grid-template-columns: 1fr 1.55fr 1fr;
+  gap: 28px;
+}
+.hypothesis div + div {
+  border-left: 1px solid var(--border);
+  padding-left: 28px;
+}
+.hypothesis div:last-child b {
+  color: color-mix(in srgb, var(--trap) 72%, var(--ink));
+}
+.terms {
+  margin: 18px 0 32px;
+}
+.term {
+  position: relative;
+  display: inline-block;
+}
+.term button {
+  text-decoration: underline dotted;
+  text-underline-offset: 5px;
+}
+.term [role="tooltip"] {
+  position: absolute;
+  top: 100%;
+  z-index: 15;
+  padding: 18px;
+  width: min(300px, 90vw);
+  font-size: 14px;
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px #02061725;
+}
+.term b {
+  display: block;
+  color: var(--accent);
+}
+.term b + b {
+  margin-top: 10px;
+}
+.studio details {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 16px;
+}
+.studio summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--accent);
+  padding: 6px 0;
+}
+.steps {
+  grid-template-columns: 1fr 1fr;
+}
+.fields {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.fields input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.studio blockquote,
+.guide pre {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 18px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.guide table {
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+.guide :is(th, td) {
+  border-bottom: 1px solid var(--border);
+  padding: 10px;
+  min-width: 100px;
+}
+.guide td button:not([aria-pressed="true"]):not(:hover) {
+  background: var(--soft);
+  color: var(--accent);
+}
+.site-footer {
+  padding-block: 22px;
+  color: var(--muted);
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+.footer-brand {
+  gap: 10px;
+}
+.studio .lab {
+  --gutter: 0px;
+  --section-space: 0px;
+  margin-block: 24px;
+}
+.studio .lab > section {
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+}
+.lab section > div {
+  box-shadow: none;
+  margin-top: 0;
+}
+.lab .frontier-grid {
+  grid-template-columns: 1fr;
+}
+.lab .frontier-grid > article {
+  width: 100%;
+  max-width: 840px;
+  margin: auto;
+}
+.lab
+  :is(
+    article,
+    aside,
+    .sandbox-grid > div,
+    .sample-control-card,
+    .anova-lab,
+    .norm-lab,
+    .cluster-lab,
+    .factor-lab
+  ) {
+  border-color: var(--border);
+  box-shadow: none;
+  border-radius: 14px;
+}
+.lab :is(h3, h4) {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+.lab [class*="badge"]:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.lab :is(.sandbox-tabs, .panel-switch) {
+  background: var(--paper);
+}
+@media (max-width: 1160px) {
+  .chrome > div > nav {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  .welcome,
+  .hypothesis {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .hypothesis div + div {
+    border-left: 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .road {
+    grid-template-columns: 1fr 1fr;
+  }
+  .road .sheet {
+    margin-top: 0;
+  }
+  .road {
+    margin-top: 20px;
+  }
+  .welcome {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .chrome > div {
+    height: 62px;
+  }
+  .studio {
+    padding-block: 22px 42px;
+  }
+  .road,
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .road h3 {
+    margin: 8px 0;
+  }
+  .welcome .actions a,
+  .studio > nav.actions > * {
+    width: 100%;
+    text-align: center;
+  }
+  .studio .choices button {
+    padding: 8px 12px;
+  }
+  .curve .pair {
+    font-size: 14px;
+  }
+  .curve {
+    margin-top: 0;
+  }
+  .studio select {
+    width: 100%;
+  }
+  .lab section > div {
+    max-width: 100%;
+  }
+}
+html:root {
+  --pass-bg: color-mix(in srgb, var(--signal) 10%, var(--paper-2));
+  --trap-bg: color-mix(in srgb, var(--trap) 9%, var(--paper-2));
+  --caution-bg: color-mix(in srgb, var(--caution) 10%, var(--paper-2));
+  --pass-text: color-mix(in srgb, var(--signal) 64%, var(--ink));
+  --trap-text: color-mix(in srgb, var(--trap) 66%, var(--ink));
+  --warning-text: color-mix(in srgb, var(--caution) 55%, var(--ink));
+}
+.lab .terminology-alert {
+  background: var(--caution-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+.lab .terminology-alert b {
+  color: var(--warning-text);
+}
+.lab .terminology-alert :is(p, strong) {
+  color: var(--ink);
+}
+.lab .lab-number {
+  display: none;
+}
+.lab :is(.anova-controls, .factor-copy, .cluster-controls, .norm-controls) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.lab .item-table {
+  overflow: auto;
+}
+.lab button[aria-expanded] {
+  background: transparent !important;
+  color: inherit !important;
+  border: 0 !important;
+}
+.lab :is(.badge-simulated, .group-badge) {
+  background: var(--soft);
+  color: var(--accent);
+}
+.lab :is(.badge-simulated, .group-badge):hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.lab .frontier-grid .frontier-head span {
+  color: var(--accent);
+}
+.studio .lab button:disabled {
+  cursor: default;
+}
+.studio .lab [class*="badge"]:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.studio .lab .panel-switch {
+  position: static;
+}
+.studio .lab :where(p) {
+  color: inherit;
+}
+.lab .variance-bar span {
+  color: #0f172a;
+}
+.studio .guide .mockup-table-scroll {
+  background: var(--paper-2);
+  border: 1px solid var(--border);
+}
+.studio .guide table :is(th, td) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.studio .guide td button {
+  min-width: 70px;
+}
+.studio .lab button[aria-expanded]:hover {
+  text-decoration: underline;
+}
+.lab :is(.factorial-controls, .regression-controls, .item-toolbar) {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.lab :is(.factorial-controls, .regression-controls) output {
+  color: var(--accent);
+}
+.lab :is(.factorial-rule, .vif-card) {
+  border-color: var(--border);
+  background: var(--soft);
+}
+.lab :is(.factorial-rule, .vif-card) :is(p, b, span, strong) {
+  color: var(--ink);
+}
+.lab .cluster-head h3 {
+  color: var(--ink);
+}
+.lab .cluster-head > p,
+.lab .model-toggle span small,
+.lab .reverse-toggle span small {
+  color: var(--muted);
+}
+.lab .scree-bars i b {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.lab .variance-bar i {
+  color: var(--on-accent);
+}
+.lab .control-heading {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+.studio .lab :is(.model-toggle, .reverse-toggle) button {
+  padding: 0;
+  border-radius: 24px;
+  background: var(--muted);
+  border: 0;
+}
+.studio .lab :is(.model-toggle, .reverse-toggle) button i {
+  background: var(--paper-2);
+  top: 13px;
+}
+.studio .lab :is(.model-toggle, .reverse-toggle) button:is(.on, :hover) {
+  background: var(--accent);
+}
+.studio .lab :is(.model-toggle, .reverse-toggle) button:is(.on, :hover) i {
+  background: var(--on-accent);
+}
+.studio .lab :is(.model-toggle, .reverse-toggle) button.on i {
+  transform: translateX(21px);
+}
+.studio .lab :is(.model-toggle, .reverse-toggle) button:not(.on) i {
+  transform: none;
+}
+.lab .control-heading em {
+  white-space: nowrap;
+}
+.lab .anova-controls label input {
+  width: 100%;
+}
+.lab .anova-controls .control-heading {
+  font-size: 14px;
+}
+.lab .anova-controls .control-heading em {
+  font-size: 13px;
+}
+.lab .anova-controls {
+  border: 1px solid var(--border);
+}
+.lab .anova-lab {
+  border: 1px solid var(--border);
+}
+.studio .lab .factorial-workbench,
+.studio .lab .regression-workbench {
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.studio p .term button {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+.studio .term [role=tooltip] {
+  text-align: left;
+  line-height: 1.5;
+}

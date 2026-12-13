@@ -59,3 +59,21 @@ test("renders /sandbox SSR with verified p-value format", async () => {
   assert.doesNotMatch(html, /p Ливиня\s*=\s*=\s*0,005/, "Must not contain duplicate equals sign");
   assert.doesNotMatch(html, /p Ливиня\s*=\s*</, "Must not contain '= <'");
 });
+test("direct lesson links render only the requested laboratory on the server", async () => {
+  const { default: worker } = await import("../dist/server/index.js");
+  for (const [url, active, inactive] of [
+    ["/models?lesson=3.3", "regression", ["anova", "factorial"]],
+    ["/multivariate?lesson=4.2", "cluster", ["factor", "mds"]],
+    ["/psychometrics?lesson=3.5", "scales", ["item-analysis"]],
+  ]) {
+    const response = await worker.fetch(
+      new Request("http://localhost" + url, { headers: { accept: "text/html" } }),
+      { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+      { waitUntil() {}, passThroughOnException() {} },
+    );
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes(`id="${active}"`), url);
+    for (const id of inactive) assert.ok(!html.includes(`id="${id}"`), id);
+  }
+});

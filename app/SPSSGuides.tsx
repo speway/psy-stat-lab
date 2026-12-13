@@ -1,5 +1,6 @@
 "use client";
 
+import { Explain, Switch } from './Shared';
 import ScrollRegion from "./ScrollRegion";
 import CopyButton from "./CopyButton";
 import { useEffect, useState } from "react";
@@ -117,16 +118,16 @@ res = pg.ttest(group1, group2, correction=True)
 print(res[['T', 'dof', 'p-val', 'cohen-d', 'CI95%']])`,
     tableMockup: {
       title: "Independent Samples Test (Критерий для независимых выборок)",
-      note: "Сначала смотрим строку Levene's Test. Если p > 0.05 — читаем верхнюю строку. Если p < 0.05 — нижнюю строку (Уэлч)!",
-      headers: ["Предпосылка", "F (Ливинь)", "Sig. (Ливинь)", "t", "df", "Sig. (2-tailed)", "Mean Difference", "Std. Error Difference"],
+      note: "Верхняя строка предполагает равные дисперсии. Уэлч в нижней строке допускает разный разброс. Выбор теста не стоит сводить к одному p Ливиня.",
+      headers: ["Предпосылка", "F (Ливинь)", "Sig. (Ливинь)", "t", "df", "Sig. (2-tailed)", "Mean Difference", "Std. Error Difference", "95% CI (нижняя)", "95% CI (верхняя)"],
       rows: [
         {
-          cells: ["Equal variances assumed (H₀ о равенстве не отвергнута)", "0,841", "0,362", "2,415", "68", "0,018", "4,320", "1,789"],
+          cells: ["Equal variances assumed (H₀ о равенстве не отвергнута)", "0,841", "0,362", "2,415", "68", "0,018", "4,320", "1,789", "0,750", "7,890"],
           highlightIndex: 2,
           highlightTooltip: "Sig. Ливиня = 0,362 > 0,05: нет оснований отвергать равенство дисперсий (читаем верхнюю строку; современные методологи также рекомендуют t Уэлча по умолчанию, Delacre et al., 2017).",
         },
         {
-          cells: ["Equal variances not assumed (Уэлч)", "—", "—", "2,428", "66,3", "0,018", "4,320", "1,779"],
+          cells: ["Equal variances not assumed (Уэлч)", "—", "—", "2,428", "66,3", "0,018", "4,320", "1,779", "0,768", "7,872"],
           highlightIndex: 5,
           highlightTooltip: "Если бы Ливинь был значим (p < 0,05), читали бы эту нижнюю строку Уэлча.",
         },
@@ -181,7 +182,7 @@ print(res[['T', 'dof', 'p-val', 'cohen-d']])`,
       ],
     },
     apaReportExample:
-      "Участие в тренинге эмоциональной саморегуляции привело к статистически значимому снижению уровня тревожности: до тренинга (M = 28,40; SD = 5,12), после тренинга (M = 23,55; SD = 4,89); t(33) = 8,27; p < 0,001; d_z = 1,42; 95% ДИ среднего снижения [3,72; 5,98].",
+      "После тренинга эмоциональной саморегуляции наблюдалось снижение уровня тревожности: до тренинга (M = 28,40; SD = 5,12), после тренинга (M = 23,55; SD = 4,89); t(33) = 8,27; p < 0,001; d_z = 1,42; 95% ДИ среднего снижения [3,72; 5,98].",
     studentMistakes: [
       "Проверка нормальности каждого замера отдельно вместо проверки нормальности разностей (D = Pre − Post). Для парного теста важна именно нормальность разностей!",
       "Использование формулы независимого d Коэна без учета корреляции между замерами (d_z занижается или завышается).",
@@ -411,7 +412,7 @@ print(model.summary())`,
       ],
     },
     apaReportExample:
-      "Множественный регрессионный анализ показал, что модель статистически значима: F(3, 76) = 14,82; p < 0,001; R² = 0,369 (скорректированный R² = 0,344). Выделенные предикторы объясняют 36,9% дисперсии успеваемости. Наибольший вклад внесла учебная мотивация (β = 0,425; p < 0,001), затем уровень интеллекта (β = 0,310; p = 0,001) и негативно — тревожность (β = −0,185; p = 0,043). Показатели VIF < 1,3 исключают мультиколлинеарность.",
+      "Множественный регрессионный анализ показал, что модель статистически значима: F(3, 76) = 14,82; p < 0,001; R² = 0,369 (скорректированный R² = 0,344). Выделенные предикторы объясняют 36,9% дисперсии успеваемости. Наибольший вклад внесла учебная мотивация (β = 0,425; p < 0,001), затем уровень интеллекта (β = 0,310; p = 0,001) и негативно — тревожность (β = −0,185; p = 0,043). Показатели VIF < 1,3 не указывают на сильную мультиколлинеарность.",
     studentMistakes: [
       "Сравнение нестандартизованных коэффициентов B между шкалами с разной размерностью (например, баллы теста 0-100 и возраст в годах). Для сравнения силы влияния используют стандартизованные коэффициенты Beta (β)!",
       "Игнорирование мультиколлинеарности: если VIF > 5 или 10, оценки коэффициентов становятся нестабильными из-за дублирования предикторов.",
@@ -539,7 +540,7 @@ print(f"Cronbach's alpha = {alpha:.3f}, 95% CI: {ci}")`,
     apaReportExample:
       "Оценка внутренней согласованности разработанной методики жизнестойкости (8 пунктов) продемонстрировала высокую надёжность: α Кронбаха = 0,838; ω Макдональда = 0,845. Все скорректированные коэффициенты корреляции элементов с суммарным баллом превысили пороговое значение 0,40 (r_it от 0,48 до 0,71), за исключением пункта 8 (r_it = 0,14), рекомендованного к исключению.",
     studentMistakes: [
-      "Получение отрицательной альфы Кронбаха (например, α = −0,42): это верный признак того, что в шкале есть обратные утверждения, о которых забыли и не перекодировали!",
+      "Получение отрицательной альфы Кронбаха (например, α = −0,42): проверьте ключ обратных пунктов и связи между вопросами.",
       "Слепая погоня за α > 0,95: чрезмерно высокая альфа часто говорит не о «великолепной надёжности», а о тавтологии (тест состоит из 15 переформулировок одного и того же вопроса).",
     ],
     psychologyContext:
@@ -547,219 +548,72 @@ print(f"Cronbach's alpha = {alpha:.3f}, 95% CI: {ci}")`,
   },
 ];
 
-export default function SPSSGuides() {
-  const [selectedId, setSelectedId] = useState<string>("independent-t");
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+const translations:Record<string,[string,string]>={
+ "normality":["shapiro.test(anxiety)","The Shapiro–Wilk test did not detect a departure from normality, W = .976, p = .468."],
+ "independent-t":["t.test(stress ~ group, data = students, var.equal = TRUE)","Part-time students reported greater stress than full-time students, t(68) = 2.42, p = .018, d = 0.60, 95% CI for the difference [0.75, 7.89]."],
+ "paired-t":["t.test(before, after, paired = TRUE)","Anxiety was lower after training, t(33) = 8.27, p < .001, dz = 1.42, 95% CI for the decrease [3.72, 5.98]."],
+ "mann-whitney":["wilcox.test(aggression ~ group, data = students)","Verbal aggression scores were higher in the study group (Mdn = 18.50) than in controls (Mdn = 12.00), U = 192.50, z = −2.48, p = .013, r = .34."],
+ "one-way-anova":["fit <- aov(resilience ~ group, data = students)\nsummary(fit)\nTukeyHSD(fit)","Resilience differed across groups, F(2, 87) = 5.84, p = .004, η² = .118. Tukey comparisons indicated higher scores for CBT than for controls (p = .003)."],
+ correlation:["cor.test(esteem, anxiety, method = 'pearson')","Self-esteem correlated negatively with anxiety, r(70) = −.54, p < .001, 95% CI [−.69, −.35]."],
+ regression:["summary(lm(grade ~ motivation + intelligence + anxiety, data = students))","The regression model explained 36.9% of the variance in grades, F(3, 76) = 14.82, p < .001, R² = .369."],
+ "factor-analysis":["psych::KMO(items)\npsych::cortest.bartlett(cor(items), n = nrow(items))\npsych::fa(items, nfactors = 3, rotate = 'oblimin', fm = 'pa')","Principal axis factoring with oblimin rotation yielded three factors accounting for 58.4% of variance, KMO = .824, Bartlett’s χ²(105) = 482.15, p < .001."],
+ reliability:["psych::alpha(items)\npsych::omega(items)","The eight-item scale showed internal consistency of α = .838 and ω = .845. Item 8 had a low corrected item–total correlation (r = .14)."]
+};
 
-  const filteredGuides =
-    activeCategory === "all"
-      ? spssGuides
-      : spssGuides.filter((g) => g.category === activeCategory);
-
-  const currentGuide =
-    filteredGuides.find((guide) => guide.id === selectedId) ?? filteredGuides[0];
-
-  useEffect(() => {
-    function openGuide() {
-      const id = window.location.hash.slice(1);
-      if (!spssGuides.some((guide) => guide.id === id)) return;
-      setActiveCategory("all");
-      setSelectedId(id);
-      document.getElementById("guide-detail")?.scrollIntoView();
+function explain(header:string,cell:string,hint?:string){
+  if(header.includes("Ливинь"))return (header.startsWith("F")?"Статистика Ливиня F = ":"Для дисперсий p = ")+cell+". Это проверка разброса, а не средних.";
+  if(header==="t")return "Разница в единицах стандартной ошибки. Укажите t(df) = "+cell+" и p из той же строки.";
+  if(header==="df")return "Степени свободы. В строке t-теста запишите t("+cell+").";
+  if(header.includes("95%"))return "Граница 95% доверительного интервала. Приведите обе границы в порядке от нижней к верхней.";
+  if(header.startsWith("Sig."))return "Значимость теста в этой строке. "+(cell==="0,000"?"p < 0,001":"p "+(cell.startsWith("<")?"":"= ")+cell)+". "+(hint||"");
+  return hint;
+}
+export default function SPSSGuides(){
+  const [id,set]=useState("independent-t");
+  const [software,choose]=useState(0);
+  const [lang,toggle]=useState(0);
+  const [note,show]=useState("");
+  useEffect(()=>{
+    function load(){
+      const hash=location.hash.slice(1);
+      if(spssGuides.some(g=>g.id===hash))set(hash);
+      show("");
     }
-    openGuide();
-    window.addEventListener("hashchange", openGuide);
-    return () => window.removeEventListener("hashchange", openGuide);
-  }, []);
-
-  return (
-    <section className="spss-guides-root" id="guides">
-      <h2 className="sr-only">Выбор анализа</h2>
-      <label className="compact-picker">
-        Руководство
-        <select value={currentGuide.id} onChange={(event) => { setActiveCategory("all"); setSelectedId(event.target.value); }}>
-          {spssGuides.map((guide) => <option value={guide.id} key={guide.id}>{guide.title}</option>)}
-        </select>
-      </label>
-
-      {/* Category filters */}
-      <div className="method-filter" role="group" aria-label="Фильтр руководств SPSS">
-        {[
-          ["all", `Все гайды (${spssGuides.length})`],
-          ["assumptions", "Нормальность"],
-          ["means", "Сравнение средних"],
-          ["nonparametric", "Непараметрика"],
-          ["anova", "ANOVA"],
-          ["relations", "Корреляции и регрессия"],
-          ["multivariate", "Факторный анализ"],
-          ["psychometrics", "Надёжность тестов"],
-        ].map(([val, label]) => (
-          <button
-            key={val}
-            type="button"
-            className={activeCategory === val ? "active" : ""}
-            aria-pressed={activeCategory === val}
-            onClick={() => setActiveCategory(val)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* Main Guide Workbench */}
-      <div className="method-library spss-guide-workbench">
-        {/* Left Side: Method List */}
-        <div className="method-list">
-          {filteredGuides.map((guide) => (
-            <button
-              key={guide.id}
-              type="button"
-              className={currentGuide.id === guide.id ? "selected" : ""}
-              aria-pressed={currentGuide.id === guide.id}
-              onClick={() => {
-                setSelectedId(guide.id);
-                const detail = document.getElementById("guide-detail");
-                detail?.focus({ preventScroll: true });
-                detail?.scrollIntoView({ block: "start" });
-              }}
-            >
-              <span>{guide.short}</span>
-              <strong>{guide.title}</strong>
-              <i>→</i>
-            </button>
-          ))}
-        </div>
-
-        {/* Right Side: Detailed Guide Content */}
-        <article className="method-detail spss-detail-pane" id="guide-detail" tabIndex={-1}>
-          <div className="method-detail-head">
-            <div>
-              <small>{currentGuide.categoryLabel}</small>
-              <h3>{currentGuide.title}</h3>
-            </div>
-          </div>
-
-          <p className="method-use">{currentGuide.purpose}</p>
-
-          {/* Psychology Context Alert */}
-          <div className="guide-alert-box">
-            <span>ПСИХОЛОГИЧЕСКИЙ КОНТЕКСТ:</span>
-            <p>{currentGuide.psychologyContext}</p>
-          </div>
-
-          {/* Step-by-Step SPSS Menu Path */}
-          <div className="guide-section-block">
-            <h4 className="guide-subhead">ПОШАГОВЫЙ МАРШРУТ В МЕНЮ SPSS:</h4>
-            <div className="spss-menu-breadcrumbs">
-              {currentGuide.menuPathSPSS.map((step, idx) => (
-                <span key={idx} className="menu-step">
-                  <strong>{step}</strong>
-                  {idx < currentGuide.menuPathSPSS.length - 1 && <i> → </i>}
-                </span>
-              ))}
-            </div>
-
-            <ul className="spss-options-list">
-              {currentGuide.optionsSPSS.map((opt, idx) => (
-                <li key={idx}>
-                  <span className="step-num">{idx + 1}</span>
-                  <span>{opt}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Table Mockup with Interactive Tooltips */}
-          <div className="guide-section-block" id="guide-output">
-            <h4 className="guide-subhead">АНАТОМИЯ ТАБЛИЦЫ ВЫВОДА SPSS: КУДА СМОТРЕТЬ</h4>
-            <p className="table-note">{currentGuide.tableMockup.note}</p>
-
-            <ScrollRegion className="mockup-table-scroll" role="region" aria-label="Результаты SPSS">
-              <table className="spss-output-mockup">
-                <thead>
-                  <tr>
-                    {currentGuide.tableMockup.headers.map((h, i) => (
-                      <th key={i}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {currentGuide.tableMockup.rows.map((row, rIdx) => (
-                    <tr key={rIdx}>
-                      {row.cells.map((cell, cIdx) => {
-                        const isHighlighted = row.highlightIndex === cIdx;
-                        return (
-                          <td
-                            key={cIdx}
-                            className={isHighlighted ? "highlighted-spss-cell" : ""}
-                            title={isHighlighted ? row.highlightTooltip : undefined}
-                          >
-                            <span>{cell}</span>
-                            {isHighlighted && (
-                              <span className="cell-hint-badge">
-                                {row.highlightTooltip}
-                              </span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </ScrollRegion>
-          </div>
-
-          {/* Code Tabs: Syntax, Jamovi, Python */}
-          <div className="guide-section-block">
-            <div className="code-header-row" id="guide-code">
-              <h4 className="guide-subhead">СИНТАКСИС SPSS ДЛЯ ВСТАВКИ:</h4>
-              <CopyButton key={currentGuide.id} className="copy-code-btn"
-                text={currentGuide.syntaxSPSS} label="Копировать SPSS" />
-            </div>
-            <ScrollRegion className="spss-syntax-code" role="region" aria-label="Синтаксис SPSS">
-              <pre><code>{currentGuide.syntaxSPSS}</code></pre>
-            </ScrollRegion>
-
-            <div className="alt-software-row">
-              <div className="alt-box jamovi-box">
-                <span>МАРШРУТ В JAMOVI:</span>
-                <p>{currentGuide.menuPathJamovi}</p>
-              </div>
-              <div className="alt-box python-box">
-                <div className="py-head">
-                  <span>КОД НА PYTHON:</span>
-                  <CopyButton key={currentGuide.id} className="mini-copy-btn"
-                    text={currentGuide.pythonSnippet} label="Копировать Python" />
-                </div>
-                <ScrollRegion className="python-code" role="region" aria-label="Код Python">
-                  <code>{currentGuide.pythonSnippet}</code>
-                </ScrollRegion>
-              </div>
-            </div>
-          </div>
-
-          {/* APA 7 Report Template */}
-          <div className="guide-section-block">
-            <h4 className="guide-subhead">КАК ОПИСАТЬ РЕЗУЛЬТАТ В ДИПЛОМЕ ИЛИ ВАК-СТАТЬЕ (APA 7):</h4>
-            <div className="apa-quote-box">
-              <p>«{currentGuide.apaReportExample}»</p>
-            </div>
-          </div>
-
-          {/* Student Pitfalls */}
-          <div className="guide-section-block pitfalls-block">
-            <h4 className="guide-subhead">⚠️ ТОП-3 ОШИБКИ СТУДЕНТОВ НА ЗАЩИТЕ:</h4>
-            <ul className="pitfalls-list">
-              {currentGuide.studentMistakes.map((mistake, idx) => (
-                <li key={idx}>
-                  <strong>Ошибка {idx + 1}:</strong> {mistake}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </article>
-      </div>
+    load();
+    window.addEventListener("hashchange",load);
+    return ()=>window.removeEventListener("hashchange",load);
+  },[]);
+  const g=spssGuides.find(item=>item.id===id)!;
+  const [r,en]=translations[id];
+  const code=[g.syntaxSPSS,g.menuPathJamovi,r,g.pythonSnippet][software];
+  const report=lang?en:g.apaReportExample;
+  const {headers,rows}=g.tableMockup;
+  return <>
+    <div className="eyebrow">После анализа</div>
+    <h1>Переводчик таблиц</h1>
+    <select aria-label="Выбор анализа" value={id} onChange={e=>{set(e.target.value);show("");location.hash=e.target.value}}>
+      {spssGuides.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}
+    </select>
+    <section className="sheet guide">
+      <h2>{g.tableMockup.title}</h2>
+      <p><Explain text={g.purpose}/></p><p><Explain text={g.tableMockup.note}/></p>
+      <ScrollRegion className="mockup-table-scroll" role="region" aria-label="Результаты SPSS">
+        <table><thead><tr>{headers.map((h,i)=><th key={i}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map((row,i)=><tr key={i}>{row.cells.map((cell,j)=>{
+          const info=cell==="—"?null:explain(headers[j],cell,j===row.highlightIndex?row.highlightTooltip:undefined);
+          return <td key={j}>{info?<button aria-pressed={note===info} onClick={()=>show(info)}>{cell}</button>:cell}</td>
+        })}</tr>)}</tbody></table>
+      </ScrollRegion>
+      <blockquote role="status">{note||"Выберите выделенную ячейку, чтобы прочитать пояснение."}</blockquote>
+      <Switch label="Программа" items={["SPSS","jamovi","R","Python"]} value={software} change={choose}/>
+      {software===0&&<details><summary>{g.menuPathSPSS.join(" → ")}</summary>{g.optionsSPSS.map(item=><p key={item}>{item}</p>)}</details>}
+      <pre>{code}</pre>
+      <CopyButton text={code} label="Копировать"/>
     </section>
-  );
+    <section className="sheet">
+      <div className="pair"><h2>Пример APA 7</h2><Switch label="Язык" items={["RU","EN"]} value={lang} change={toggle}/></div>
+      <p>{report}</p><CopyButton text={report} label="Копировать вывод"/>
+      <details key={id}><summary>Частые ошибки</summary>{g.studentMistakes.map(m=><p key={m}>{m}</p>)}</details>
+    </section>
+  </>
 }

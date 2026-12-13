@@ -325,7 +325,7 @@ const outputTasks = [
   },
 ];
 
-type WorkbenchSection = "methods" | "models" | "psychometrics" | "multivariate" | "practice";
+type WorkbenchSection = "frequency" | "regression" | "fechner" | "methods" | "models" | "psychometrics" | "multivariate" | "practice";
 
 export default function ResearchWorkbench({ section }: { section: WorkbenchSection }) {
   const [hypothesisKind, setHypothesisKind] = useState("independent");
@@ -381,13 +381,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
   return (
     <>
       {section === "methods" && <section className="research-map-section" id="research-map">
-        <div className="advanced-heading">
-          <div>
-            <p className="section-index">02.2 — АРХИТЕКТУРА ИССЛЕДОВАНИЯ</p>
-            <h2>ОТ ВОПРОСА<br /><span>ДО МОДЕЛИ</span></h2>
-          </div>
-          <p>Статистика начинается раньше SPSS: с единицы наблюдения, дизайна, операционализации и заранее сформулированного вопроса. Этот маршрут удерживает исследование от анализа «на авось».</p>
-        </div>
+
 
         <div className="research-pipeline">
           {[
@@ -433,13 +427,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
       </section>}
 
       {section === "models" && <section className="factorial-section" id="factorial">
-        <div className="advanced-heading light-heading">
-          <div>
-            <p className="section-index light">03.2 — ДВУХФАКТОРНЫЙ ANOVA</p>
-            <h2>ГЛАВНЫЕ ЭФФЕКТЫ<br /><span>И ВЗАИМОДЕЙСТВИЕ</span></h2>
-          </div>
-          <p>Синтетический кейс по эмоциональным реакциям игроков: жанр × опыт. Двигай эффекты и смотри, когда линии перестают быть параллельными — именно это означает взаимодействие.</p>
-        </div>
+
 
         <div className="factorial-workbench">
           <aside className="factorial-controls">
@@ -489,11 +477,8 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
         </div>
       </section>}
 
-      {section === "models" && <section className="contingency-section" id="contingency">
-        <div className="advanced-heading">
-          <div><p className="section-index">03.3 — χ² И ТАБЛИЦЫ СОПРЯЖЁННОСТИ</p><h2>СВЯЗЬ<br /><span>В ЧАСТОТАХ</span></h2></div>
-          <p>χ² говорит, что распределения категорий связаны. Остатки показывают, где именно наблюдаемые частоты расходятся с ожидаемыми, а V Крамера — насколько выражена связь.</p>
-        </div>
+      {section === "frequency" && <section className="contingency-section" id="contingency">
+
 
         <div className="contingency-workbench">
           <aside>
@@ -519,11 +504,8 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
         </div>
       </section>}
 
-      {section === "models" && <section className="regression-section" id="regression">
-        <div className="advanced-heading light-heading">
-          <div><p className="section-index light">03.4 — РЕГРЕССИЯ</p><h2>ОТ СВЯЗИ<br /><span>К МОДЕЛИ</span></h2></div>
-          <p>Модель показывает уникальный вклад предикторов при прочих равных. Добавь кривизну, шум или корреляцию предикторов — и посмотри, как меняются R², остатки и мультиколлинеарность.</p>
-        </div>
+      {section === "regression" && <section className="regression-section" id="regression">
+
         <div className="regression-workbench">
           <aside className="regression-controls">
             <label><span><b>Нелинейность данных</b><output>{curve}</output></span><input type="range" min="0" max="8" value={curve} onChange={(event) => setCurve(Number(event.target.value))} /></label>
@@ -547,10 +529,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
       </section>}
 
       {section === "psychometrics" && <section className="item-analysis-section" id="item-analysis">
-        <div className="advanced-heading">
-          <div><p className="section-index">04.3 — ПСИХОМЕТРИЧЕСКАЯ ЛАБОРАТОРИЯ</p><h2>ПУНКТЫ,<br /><span>КЛЮЧИ И НАДЁЖНОСТЬ</span></h2></div>
-          <p>Учебная шкала резилентности показывает типичный сценарий: обратные пункты забыли перекодировать, α рухнула, а удаление пункта кажется спасением. Сначала исправь ключ — потом суди содержание.</p>
-        </div>
+
         <div className="item-workbench">
           <div className="item-toolbar">
             <div className="reverse-toggle"><span><b>Обратные пункты</b><small>{reverseScored ? "перекодированы: 1↔5, 2↔4" : "пока считаются как прямые"}</small></span><button type="button" aria-label="Перекодировать обратные пункты" aria-pressed={reverseScored} className={reverseScored ? "on" : ""} onClick={() => setReverseScored((value) => !value)}><i /></button></div>
@@ -590,10 +569,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
       </section>}
 
       {section === "multivariate" && <section className="methods-frontier-section" id="mds">
-        <div className="advanced-heading light-heading">
-          <div><p className="section-index light">05.2 — MDS И ПСИХОФИЗИКА</p><h2>КАРТА СХОДСТВА<br /><span>И ПОРОГ ОЩУЩЕНИЯ</span></h2></div>
-          <p>Продвинутый блок из учебных задач: многомерное шкалирование превращает матрицу расстояний в карту, а психофизика связывает физическую интенсивность стимула с субъективным ощущением.</p>
-        </div>
+
         <div className="frontier-grid">
           <article className="mds-lab">
             <div className="frontier-head"><span>MDS</span><div><h3>Многомерное шкалирование</h3><p>Ближе на карте — психологически похожее по исходным оценкам.</p></div></div>
@@ -607,7 +583,8 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
             <div className="stress-meter"><span>STRESS-1</span><strong>{display(mdsStress, 3)}</strong><div><i style={{ width: `${Math.min(mdsStress / 0.25, 1) * 100}%` }} /></div><p>{mdsDimensions === 1 ? "Одного измерения мало: расстояния искажены." : mdsDimensions === 2 ? "Двумерное решение уже передаёт структуру заметно лучше." : "Третье измерение снижает stress, но усложняет интерпретацию."}</p></div>
             <small>Оси MDS не получают психологические названия автоматически. Их интерпретируют по расположению стимулов и внешним данным.</small>
           </article>
-          <article className="psychophysics-lab">
+          </div></section>}
+      {section === "fechner" && <section className="methods-frontier-section"><div className="frontier-grid"><article className="psychophysics-lab">
             <div className="frontier-head"><span>Ψ</span><div><h3>Психофизическая кривая</h3><p>Закон Фехнера в учебной форме: S = k · ln(I / I₀).</p></div></div>
             <label><span><b>Интенсивность стимула I</b><output>{stimulus}</output></span><input type="range" min="1" max="100" value={stimulus} onChange={(event) => setStimulus(Number(event.target.value))} /></label>
             <div className="psychophysics-chart">
@@ -620,10 +597,7 @@ export default function ResearchWorkbench({ section }: { section: WorkbenchSecti
       </section>}
 
       {section === "practice" && <section className="output-reader-section" id="output-reader">
-        <div className="advanced-heading">
-          <div><p className="section-index">06.2 — ЧТЕНИЕ SPSS И JAMOVI</p><h2>ТАБЛИЦА<br /><span>НЕ ГОВОРИТ САМА</span></h2></div>
-          <p>Четыре коротких фрагмента вывода устроены как реальные учебные задания: выбери вывод, получи разбор и научись видеть нужную строку, а не первое попавшееся p.</p>
-        </div>
+
         <div className="output-workbench">
           <div className="output-task-tabs">{outputTasks.map((task, index) => <button type="button" key={task.title} aria-pressed={outputIndex === index} className={outputIndex === index ? "active" : ""} onClick={() => { setOutputIndex(index); setOutputChoice(null); }}><span>0{index + 1}</span>{task.title}</button>)}</div>
           <div className="output-screen">

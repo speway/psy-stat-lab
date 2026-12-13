@@ -225,7 +225,29 @@ runComponentTests();
     fs.writeFileSync(standEntryFile, standClientCode, "utf8");
 
     // Bundle stand using esbuild with project node_modules resolution
-    const bundleRes = esbuild.buildSync({
+    // esbuild walks parent directories even when the project itself is readable.
+    // Use the project's Vite bundler on Windows with restricted ancestor ACLs.
+    let restricted = false;
+    if (process.platform === "win32") {
+      for (let dir = process.cwd(); dir !== path.dirname(dir); dir = path.dirname(dir)) {
+        try { fs.readdirSync(dir); } catch (error) {
+          if (error.code !== "EPERM" && error.code !== "EACCES") throw error;
+          restricted = true;
+          break;
+        }
+      }
+    }
+    const bundleCode = restricted ? (await (await import("vite")).build({
+      configFile: false,
+      logLevel: "error",
+      resolve: { dedupe: ["react", "react-dom"] },
+      define: { "process.env.NODE_ENV": '"development"' },
+      build: {
+        write: false,
+        minify: false,
+        lib: { entry: standEntryFile, formats: ["iife"], name: "Stand" },
+      },
+    }))[0].output[0].code : esbuild.buildSync({
       entryPoints: [standEntryFile],
       bundle: true,
       format: "iife",
@@ -233,9 +255,7 @@ runComponentTests();
       define: { "process.env.NODE_ENV": '"development"' },
       loader: { ".tsx": "tsx", ".ts": "ts" },
       nodePaths: [path.resolve("node_modules")],
-    });
-
-    const bundleCode = bundleRes.outputFiles[0].text;
+    }).outputFiles[0].text;
     const html = `<!DOCTYPE html>
 <html>
 <head>
@@ -244,10 +264,11 @@ runComponentTests();
 </head>
 <body>
   <div id="root"></div>
-  <script>${bundleCode}<\/script>
+  <script src="stand.js"><\/script>
 </body>
 </html>`;
 
+    fs.writeFileSync(path.join(tmpDir, "stand.js"), bundleCode);
     fs.writeFileSync(standHtmlFile, html, "utf8");
 
     // Execute via headless Chromium/Edge with isolated user-data-dir and timeout
@@ -256,7 +277,7 @@ runComponentTests();
       [
         "--headless",
         "--dump-dom",
-        "--disable-gpu",
+        "--disable-gpu", ...(restricted ? ["--in-process-gpu", "--single-process", "--js-flags=--jitless"] : []),
         `--user-data-dir=${userDataDir}`,
         "--no-first-run",
         "--no-default-browser-check",

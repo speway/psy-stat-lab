@@ -69,7 +69,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ru">
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try { document.documentElement.dataset.theme = localStorage.getItem("psy-stat-lab-theme") === "observatory" ? "observatory" : "studio" } catch {}` }} />
+      </head>
       <body className={`${manrope.variable} ${ptSerif.variable}`}>
         <SiteHeader />
         {children}

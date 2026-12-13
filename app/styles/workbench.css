@@ -76,7 +76,7 @@
 }
 
 .hypothesis-builder-controls {
-  background: #e9e9f5;
+  background: var(--soft);
 }
 
 .hypothesis-builder-controls h3 {
@@ -123,7 +123,7 @@
   min-height: 44px;
   border: 0;
   background: var(--paper-2);
-  color: var(--wine);
+  color: var(--ink);
   cursor: pointer;
   font-size: var(--control);
   font-weight: 800;
@@ -225,7 +225,7 @@
 .factorial-controls,
 .regression-controls {
   padding: 32px;
-  background: #27245e;
+  background: var(--wine);
 }
 
 .factorial-controls label,
@@ -301,7 +301,7 @@
 .interaction-chart {
   border: 1px solid var(--line);
   padding: 18px 20px 8px;
-  background: #eeeeF8;
+  background: var(--soft);
 }
 
 .chart-topline {
@@ -388,11 +388,11 @@
 
 .factorial-results article {
   padding: 19px;
-  background: #eeeeF8;
+  background: var(--soft);
 }
 
 .factorial-results article.significant {
-  background: #d7f0ec;
+  background: var(--pass-bg);
 }
 
 .factorial-results span,
@@ -430,7 +430,7 @@
   margin-top: 18px;
   border-left: 4px solid var(--sage);
   padding: 18px 20px;
-  background: #e8f5f3;
+  background: var(--pass-bg);
 }
 
 .factorial-interpretation b,
@@ -461,7 +461,7 @@
 
 .contingency-workbench > aside {
   padding: 36px;
-  background: #e9e9f5;
+  background: var(--soft);
 }
 
 .contingency-workbench > aside h3 {
@@ -555,7 +555,7 @@
   display: flex;
   align-items: center;
   padding: 18px;
-  background: #eeeeF8;
+  background: var(--soft);
   font-size: var(--label);
 }
 
@@ -616,7 +616,7 @@
 
 .model-toggle span small {
   margin-top: 4px;
-  color: rgba(255, 255, 255, 0.52);
+  color: var(--accent);
   font-size: var(--label);
 }
 
@@ -642,7 +642,7 @@
   width: 17px;
   height: 17px;
   border-radius: 50%;
-  background: white;
+  background: var(--paper-2);
   transition: transform 180ms ease;
 }
 
@@ -678,7 +678,7 @@
 
 .regression-metrics article {
   padding: 17px 20px;
-  background: #eeeeF8;
+  background: var(--soft);
 }
 
 .regression-metrics strong {
@@ -698,7 +698,7 @@
 
 .regression-plots > div {
   padding: 17px;
-  background: #eeeeF8;
+  background: var(--soft);
 }
 
 .regression-plots > div > span {
@@ -770,7 +770,7 @@
 
 .reverse-toggle span small {
   margin-top: 4px;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--accent);
   font-size: var(--label);
 }
 
@@ -782,13 +782,13 @@
 }
 
 .scale-type-switch button {
-  background: #433e86;
+  background: var(--wine);
   color: white;
 }
 
 .scale-type-switch button.active {
   background: var(--mustard);
-  color: var(--ink);
+  color: #0f172a;
 }
 
 .restore-items {
@@ -810,15 +810,15 @@
 
 .reliability-summary article {
   padding: 22px 24px;
-  background: #eeeeF8;
+  background: var(--soft);
 }
 
 .reliability-summary article.warning {
-  background: #f5dfdf;
+  background: var(--trap-bg);
 }
 
 .reliability-summary article.good {
-  background: #d7f0ec;
+  background: var(--pass-bg);
 }
 
 .reliability-summary strong {
@@ -865,7 +865,7 @@
 }
 
 .item-table-row.problem {
-  background: #f8e6e8;
+  background: var(--trap-bg);
 }
 
 .item-table-row > span {
@@ -895,7 +895,7 @@
 }
 
 .item-table-row > b.higher {
-  color: #14746d;
+  color: var(--pass-text);
 }
 
 .item-table-row button {
@@ -927,7 +927,7 @@
 .error-hunt-grid article {
   min-height: 155px;
   padding: 21px;
-  background: #eeeeF8;
+  background: var(--soft);
 }
 
 .psychometric-lessons b,
@@ -1005,7 +1005,7 @@
   margin-top: 1px;
   overflow: hidden;
   border: 1px solid var(--line);
-  background-color: #eeeeF8;
+  background-color: var(--soft);
   background-image:
     linear-gradient(rgba(49, 45, 116, 0.08) 1px, transparent 1px),
     linear-gradient(90deg, rgba(49, 45, 116, 0.08) 1px, transparent 1px);
@@ -1018,7 +1018,7 @@
   height: 13px;
   border: 3px solid var(--wine-2);
   border-radius: 50%;
-  background: white;
+  background: var(--paper-2);
   transform: translate(-50%, 50%);
   transition: bottom 240ms ease;
 }
@@ -1102,7 +1102,7 @@
 
 .psychophysics-chart {
   border: 1px solid var(--line);
-  background: #eeeeF8;
+  background: var(--soft);
 }
 
 .psychophysics-chart svg {
@@ -1142,7 +1142,7 @@
 
 .psychophysics-results article {
   padding: 17px;
-  background: #eeeeF8;
+  background: var(--soft);
 }
 
 .psychophysics-results strong {
@@ -1163,7 +1163,7 @@
 }
 
 .output-task-tabs {
-  background: #e9e9f5;
+  background: var(--soft);
 }
 
 .output-task-tabs button {
@@ -1202,7 +1202,7 @@
 .output-screen {
   min-width: 0;
   padding: 28px;
-  background: #f7f7f7;
+  background: var(--paper);
 }
 
 .output-screen-head {
@@ -1211,7 +1211,7 @@
   gap: 5px;
   border-bottom: 1px solid #c8c8c8;
   padding-bottom: 9px;
-  color: #666;
+  color: var(--muted);
   font-family: Arial, sans-serif;
   font-size: var(--label);
 }
@@ -1235,7 +1235,7 @@
 
 .output-screen > p {
   margin: 0 0 24px;
-  color: #666;
+  color: var(--muted);
   font-family: Arial, sans-serif;
   font-size: var(--note);
 }
@@ -1256,20 +1256,20 @@
 
 .spss-row > * {
   padding: 10px 8px;
-  color: #222;
+  color: var(--ink);
   font-size: var(--control);
   text-align: right;
 }
 
 .spss-row > *:first-child {
-  background: #e2e8ef;
-  color: #294c74;
+  background: var(--soft);
+  color: var(--accent);
   text-align: left;
 }
 
 .spss-head > * {
-  background: #f0f3f6 !important;
-  color: #294c74 !important;
+  background: var(--paper) !important;
+  color: var(--accent) !important;
   font-weight: 700;
 }
 
@@ -1292,7 +1292,7 @@
   min-height: 48px;
   border: 1px solid var(--line);
   padding: 8px 11px;
-  background: #eeeeF8;
+  background: var(--soft);
   color: var(--ink);
   cursor: pointer;
   font-size: var(--control);
@@ -1313,12 +1313,12 @@
 
 .output-question > div button.correct {
   border-color: #4b9c91;
-  background: #d7f0ec;
+  background: var(--pass-bg);
 }
 
 .output-question > div button.wrong {
   border-color: #cc7d8e;
-  background: #f5dfe4;
+  background: var(--trap-bg);
 }
 
 .output-question > div button.muted {
@@ -1329,12 +1329,12 @@
   margin-top: 14px;
   border-left: 4px solid var(--sage);
   padding: 16px;
-  background: #e8f5f3;
+  background: var(--pass-bg);
 }
 
 .output-question > article.error {
   border-color: var(--rose);
-  background: #f5e7ed;
+  background: var(--trap-bg);
 }
 
 .output-question > article b {
