@@ -16,6 +16,7 @@ import {
 } from "./Shared";
 import { computeSampleStats, fmt } from "./stat-calc";
 import HypothesisTheater from "./HypothesisTheater";
+import DataAnalyzer from "./DataAnalyzer";
 import StatSandbox from "./StatSandbox";
 import AdvancedLabs from "./AdvancedLabs";
 import ResearchWorkbench from "./ResearchWorkbench";
@@ -247,8 +248,9 @@ function Home() {
         })}
       </nav>
       <div className="sheet actions">
-        <h3>Инструменты после SPSS</h3>
-        <a href="/guides">Прочитать таблицу ↗</a>
+        <h3>Инструменты для курсовой и SPSS</h3>
+        <a href="/sandbox#analyzer">Анализатор своих данных CSV / Excel ↗</a>
+        <a href="/guides">Прочитать таблицу SPSS ↗</a>
         <a href="/practice">Собрать абзац в диплом ↗</a>
       </div>
     </>
@@ -530,7 +532,12 @@ export default function StatLab({
       ) : (
         <Course view={view} initialLesson={initialLesson} />
       )}
-      {view === "sandbox" && <HypothesisTheater />}
+      {view === "sandbox" && (
+        <>
+          <DataAnalyzer />
+          <HypothesisTheater />
+        </>
+      )}
     </main>
   );
 }
