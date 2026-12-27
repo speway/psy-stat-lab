@@ -156,12 +156,12 @@ export default function SiteHeader() {
         <div className="sector-container sector-header-inner">
           <Link href="/" className="sector-brand" onClick={() => toggle(false)}>
             <span aria-hidden className="sector-brand-mark">
-              Ψ
+              Σ
             </span>
             <span className="sector-brand-copy">
               <span className="sector-brand-title">СтатЛаб</span>
               <span className="sector-brand-subtitle">
-                Научный сектор · ТФ МГУ
+                Психостатистика и анализ
               </span>
             </span>
           </Link>

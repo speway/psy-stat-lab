@@ -259,10 +259,10 @@ export default function HypothesisTheater() {
           75,
         ]) {
           draw(two, frame, { ...params, time: t }, [
-            "#fffdf9",
-            "#141518",
-            "#7a1e3a",
-            "#1e6b5c",
+            "#ffffff",
+            "#0e172a",
+            "#16448a",
+            "#cf4629",
           ]);
           const data = ctx.getImageData(0, 0, width, height).data;
           const palette = quantize(data, 64);
