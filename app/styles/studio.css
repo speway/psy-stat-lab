@@ -117,7 +117,16 @@ html[data-theme="observatory"]:root {
   margin-bottom: 16px;
 }
 .chrome dialog nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
   margin-bottom: 16px;
+}
+.chrome dialog nav a {
+  text-align: center;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
 }
 .theme {
   font-size: 22px !important;
@@ -363,11 +372,16 @@ progress::-webkit-progress-value {
   color: color-mix(in srgb, var(--trap) 72%, var(--ink));
 }
 .terms {
+  position: relative;
+  z-index: 30;
   margin: 18px 0 32px;
 }
 .term {
   position: relative;
   display: inline-block;
+}
+.term:has([role="tooltip"]) {
+  z-index: 45;
 }
 .term button {
   text-decoration: underline dotted;
@@ -376,7 +390,7 @@ progress::-webkit-progress-value {
 .term [role="tooltip"] {
   position: absolute;
   top: 100%;
-  z-index: 15;
+  z-index: 60;
   padding: 18px;
   width: min(300px, 90vw);
   font-size: 14px;
@@ -384,7 +398,7 @@ progress::-webkit-progress-value {
   border: 1px solid var(--border);
   color: var(--ink);
   border-radius: 14px;
-  box-shadow: 0 12px 40px #02061725;
+  box-shadow: 0 18px 46px rgba(2, 6, 23, 0.24);
 }
 .term b {
   display: block;
@@ -408,7 +422,7 @@ progress::-webkit-progress-value {
   grid-template-columns: 1fr 1fr;
 }
 .fields {
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
 }
 .fields input {
   display: block;
@@ -733,6 +747,7 @@ html:root {
 
 .chrome nav a, .studio .choices button {
   position: relative;
+  isolation: isolate;
 }
 .active-mark {
   position: absolute;
@@ -741,6 +756,26 @@ html:root {
   border-radius: 2px;
   background: currentColor;
   pointer-events: none;
+}
+.studio .choices button[aria-pressed="true"] {
+  background: transparent;
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.studio .choices button[aria-pressed="true"]:hover {
+  background: transparent;
+  color: var(--on-accent);
+}
+.studio .choices button .active-mark {
+  inset: -1px;
+  height: auto;
+  border-radius: inherit;
+  background: var(--accent);
+  z-index: 0;
+}
+.studio .choices button .choice-label {
+  position: relative;
+  z-index: 1;
 }
 
 .curve > button {

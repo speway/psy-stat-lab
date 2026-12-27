@@ -213,7 +213,7 @@ export function Switch({
               transition={spring}
             />
           )}
-          {item}
+          <span className="choice-label">{item}</span>
         </button>
       ))}
     </div>
