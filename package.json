@@ -23,11 +23,14 @@
     "animejs": "^5.1.0",
     "drizzle-orm": "0.45.2",
     "gifenc": "^1.0.3",
+    "lottie-web": "^5.13.0",
+    "lucide-react": "^1.96.0",
     "motion": "^15.0.3",
     "next": "16.2.6",
     "ola": "^1.2.2",
     "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "react-dom": "19.2.6",
+    "two.js": "^0.8.26"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "1.37.1",

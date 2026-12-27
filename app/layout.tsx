@@ -4,21 +4,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
 };
-import { Manrope, PT_Serif } from "next/font/google";
+import SectorFooter from "./SectorFooter";
 import { MotionRoot } from "./Motion";
 import SiteHeader from "./SiteHeader";
 import "./globals.css";
-
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["cyrillic", "latin"],
-});
-
-const ptSerif = PT_Serif({
-  variable: "--font-pt-serif",
-  subsets: ["cyrillic", "latin"],
-  weight: ["400", "700"],
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://psy-stat-lab.vercel.app"),
@@ -64,41 +53,30 @@ export const metadata: Metadata = {
       { url: "/favicon-16x16.png?v=2", sizes: "16x16", type: "image/png" },
     ],
     shortcut: "/favicon.ico?v=2",
-    apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" }],
+    apple: [
+      { url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `try { document.documentElement.dataset.theme = localStorage.getItem("psy-stat-lab-theme") === "observatory" ? "observatory" : "studio" } catch {}` }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try { const theme = localStorage.getItem("psy-stat-lab-theme"); document.documentElement.dataset.theme = ["studio","observatory","high-contrast"].includes(theme) ? theme : "studio" } catch {}`,
+          }}
+        />
       </head>
-      <body className={`${manrope.variable} ${ptSerif.variable}`}>
+      <body>
         <MotionRoot>
           <SiteHeader />
           {children}
         </MotionRoot>
-        <footer className="site-footer">
-          <a className="footer-brand" href="#content" aria-label="К началу страницы">
-            <span aria-hidden="true">Σ</span>
-            <strong>СТАТЛАБ</strong>
-          </a>
-          <p>
-            <a
-              href="https://psy-msutf.vercel.app/ru"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Научный сектор психологии ТФ МГУ
-            </a>
-            <span aria-hidden="true"> · </span>
-            <span>2026</span>
-          </p>
-          <a href="https://t.me/speway" target="_blank" rel="noreferrer">
-            by spw ↗
-          </a>
-        </footer>
+        <SectorFooter />
       </body>
     </html>
   );

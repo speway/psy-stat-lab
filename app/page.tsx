@@ -15,6 +15,7 @@ import {
   update,
 } from "./Shared";
 import { computeSampleStats, fmt } from "./stat-calc";
+import HypothesisTheater from "./HypothesisTheater";
 import StatSandbox from "./StatSandbox";
 import AdvancedLabs from "./AdvancedLabs";
 import ResearchWorkbench from "./ResearchWorkbench";
@@ -128,7 +129,7 @@ function Curve({ compact = false }) {
   const { times, stats, line } = distribution(outlier);
   return (
     <div className="sheet curve">
-      <div className="eyebrow">Эксперимент · 9 ответов</div>
+      <div className="sector-eyebrow">Эксперимент · 9 ответов</div>
       <h2>Почему среднее врёт при выбросах?</h2>
       <svg
         viewBox="0 0 490 168"
@@ -202,7 +203,7 @@ function Home() {
     <>
       <section className="welcome">
         <div>
-          <div className="eyebrow">Статистика для психологов</div>
+          <div className="sector-eyebrow">Статистика для психологов</div>
           <h1>
             От вопроса
             <br />к выводу
@@ -219,6 +220,9 @@ function Home() {
             </a>
             <a href="/methods">Быстрый подбор критерия</a>
           </div>
+          <a className="theater-link" href="/sandbox#theater">
+            Кинотеатр гипотез · Как объём выборки меняет мощность теста →
+          </a>
         </div>
         <Curve compact />
       </section>
@@ -231,7 +235,7 @@ function Home() {
           const group = lessons.filter((l) => +l.id[0] === i + 1);
           return (
             <a className="sheet" key={level} href={group[0].href}>
-              <span className="eyebrow">
+              <span className="sector-eyebrow">
                 Уровень {i + 1}　·　
                 {group.filter((l) => done.includes(l.id)).length} /{" "}
                 {group.length}
@@ -396,7 +400,7 @@ function Topic({ lesson: l }: { lesson: (typeof lessons)[number] }) {
   return (
     <>
       <div className="lesson">
-        <div className="eyebrow">Урок {l.id} · Простыми словами</div>
+        <div className="sector-eyebrow">Урок {l.id} · Простыми словами</div>
         <h1>{l.title}</h1>
         <p>
           <Explain text={l.intro} />
@@ -462,6 +466,13 @@ function subscribe(fn: () => void) {
   window.addEventListener("popstate", fn);
   return () => window.removeEventListener("popstate", fn);
 }
+const courseIntros: Partial<Record<Section, string>> = {
+  basics: "Начнём с наблюдений. Что меняется в описании группы, если один ответ сильно отличается от остальных?",
+  sandbox: "Измените параметры выборки и проследите, как меняется вывод о различиях между группами.",
+  models: "Какая часть разброса оценок объясняется признаками, которые мы включили в модель?",
+  psychometrics: "Рассмотрим, как ответы на отдельные вопросы складываются в шкалу и что говорит о ней согласованность пунктов.",
+  multivariate: "Сопоставим несколько признаков одновременно, чтобы увидеть сходство наблюдений и структуру связей.",
+};
 function Course({
   view,
   initialLesson,
@@ -478,9 +489,10 @@ function Course({
   const current = group.find((l) => l.id === id) || group[0];
   return (
     <>
-      <div className="eyebrow">
+      <div className="sector-eyebrow">
         Уровень {current.id[0]} · {levels[+current.id[0] - 1]}
       </div>
+      <p className="sector-intro">{courseIntros[view]}</p>
       <Switch
         label="Урок"
         items={group.map((l) => l.title)}
@@ -506,7 +518,7 @@ export default function StatLab({
   initialLesson?: string;
 }) {
   return (
-    <main id="content" className="studio">
+    <main id="main-content" tabIndex={-1} className="studio">
       {view === "home" ? (
         <Home />
       ) : view === "methods" ? (
@@ -518,6 +530,7 @@ export default function StatLab({
       ) : (
         <Course view={view} initialLesson={initialLesson} />
       )}
+      {view === "sandbox" && <HypothesisTheater />}
     </main>
   );
 }

@@ -589,8 +589,9 @@ export default function SPSSGuides(){
   const report=lang?en:g.apaReportExample;
   const {headers,rows}=g.tableMockup;
   return <>
-    <div className="eyebrow">После анализа</div>
+    <div className="sector-eyebrow">После анализа</div>
     <h1>Переводчик таблиц</h1>
+    <p className="sector-intro">Выберите анализ и найдите в таблице SPSS строку, по которой можно проверить гипотезу.</p>
     <select aria-label="Выбор анализа" value={id} onChange={e=>{set(e.target.value);show("");location.hash=e.target.value}}>
       {spssGuides.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}
     </select>

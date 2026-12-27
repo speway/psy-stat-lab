@@ -4,20 +4,159 @@
 @import "./styles/base.css";
 @import "./styles/sandbox.css";
 
-@import './styles/studio.css';
+@import "./styles/studio.css";
+@import "./styles/sector-standard.css";
 
 :root {
   --blue: #6baec5;
   --gutter: max(clamp(16px, 4.5vw, 72px), (100% - 1320px) / 2);
   --section-space: clamp(32px, 4vw, 64px);
   --heading: clamp(1.8rem, 3.65vw, 3.65rem);
-  --header: 76px;
+
   --panel-pad: clamp(16px, 1.85vw, 28px);
   --label: 0.75rem;
   --control: 0.875rem;
   --note: 0.9375rem;
 }
 
-@media (max-width: 1120px) {
-  :root { --header: 64px; }
+html:root,
+html:root[data-theme] {
+  --font-manrope: "Onest";
+  --font-pt-serif: "Sector Serif";
+  --header: var(--sector-header-h);
+  --paper: var(--sector-bg);
+  --paper-2: var(--sector-card);
+  --ink: var(--sector-fg);
+  --border: var(--sector-border);
+  --muted: var(--sector-muted);
+  --wine: var(--sector-primary);
+  --accent: var(--sector-primary);
+  --on-accent: var(--sector-primary-fg);
+  --signal: var(--sector-accent);
+  --caution: var(--sector-primary);
+  --trap: var(--sector-primary);
+  scroll-padding-top: calc(var(--header) + 12px);
+}
+.sector-drawer[hidden] {
+  display: none;
+}
+.sector-drawer > * {
+  flex: none;
+}
+.sector-drawer-controls a,
+.theater-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sector-primary);
+}
+.theater-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sector-drawer-theme-row button {
+  flex-direction: column;
+  white-space: normal;
+  position: relative;
+}
+.sector-drawer-theme-row svg + svg {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+}
+.sector-footer,
+.sector-drawer,
+.studio {
+  overflow-wrap: anywhere;
+}
+.sector-footer-grid > *,
+.theater-grid > *,
+.sector-trace-node > * {
+  min-width: 0;
+}
+.studio :is(h1, h2, h3) {
+  font-family: var(--font-reading);
+  font-weight: 400;
+}
+.studio
+  :is(
+    button,
+    select,
+    input:not([type="checkbox"], [type="radio"]),
+    summary,
+    .actions a
+  ) {
+  min-height: 44px;
+}
+.studio :is(button, select, .actions a) {
+  border-radius: var(--sector-radius);
+}
+.studio :is(button, select):disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.studio :is(.sheet, .lab > section) {
+  border-radius: 12px;
+  border-color: var(--sector-border);
+}
+.sector-intro {
+  font: 400 clamp(17px, 1.4vw, 21px)/1.55 var(--font-reading);
+  max-width: 68ch;
+}
+.trace-seal {
+  display: block;
+  width: 36px;
+  height: 36px;
+  background: var(--sector-accent);
+  border-radius: 50%;
+}
+.trace-seal path {
+  stroke: var(--sector-accent-fg);
+}
+.theater-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  align-items: center;
+  gap: 24px;
+}
+.theater canvas {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
+}
+.theater label {
+  display: block;
+  margin-block: 14px;
+}
+.theater label:has(select) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.theater .actions {
+  justify-content: center;
+  gap: 6px;
+}
+@media (max-width: 1250px) {
+  .sector-nav-link {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .sector-dropdown-trigger span {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .theater-grid {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .studio .theater button {
+    padding-inline: 9px;
+  }
+  .sector-trace-node {
+    padding: 12px;
+    gap: 6px;
+  }
 }

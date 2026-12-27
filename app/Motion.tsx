@@ -2,14 +2,13 @@
 
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useSyncExternalStore,
   type ReactNode,
   type SVGProps,
 } from "react";
 import { MotionConfig } from "motion/react";
-import Ola from "ola";
+
 import { fmt, fmtP } from "./stat-calc";
 
 const preference = "(prefers-reduced-motion: reduce)";
@@ -52,7 +51,7 @@ export function Readout({
   const node = useRef<HTMLSpanElement>(null);
   const previous = useRef(value);
   const final = probability ? fmtP(value) : fmt(value, digits);
-  useLayoutEffect(() => {
+  useEffect(() => {
     const element = node.current;
     const from = previous.current;
     previous.current = value;
@@ -66,20 +65,32 @@ export function Readout({
       element.textContent = final;
       return;
     }
-    const number = Ola(from, 220);
-    number.set(value);
-    let frame: number;
-    function tick() {
-      const current = number.value;
-      previous.current = current;
-      if (element)
-        element.textContent = probability
-          ? fmtP(current)
-          : fmt(current, digits);
-      if (current !== value) frame = requestAnimationFrame(tick);
-    }
-    tick();
-    return () => cancelAnimationFrame(frame);
+    let cancelled = false;
+    let frame = 0;
+    import("ola")
+      .then(({ default: Ola }) => {
+        if (cancelled) return;
+        const number = Ola(from, 220);
+        number.set(value);
+
+        function tick() {
+          const current = number.value;
+          previous.current = current;
+          if (element)
+            element.textContent = probability
+              ? fmtP(current)
+              : fmt(current, digits);
+          if (current !== value) frame = requestAnimationFrame(tick);
+        }
+        tick();
+      })
+      .catch(() => {
+        if (!cancelled) element.textContent = final;
+      });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
   }, [value, digits, probability, reduced, final]);
   return <span ref={node}>{final}</span>;
 }

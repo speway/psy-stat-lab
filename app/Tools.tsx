@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { lessons, methods, type Key } from "./course";
+import { lessons, methods } from "./course";
 import { Hypothesis, Switch, StatTerm } from "./Shared";
+import DecisionTrace, { type PickedTest } from "./DecisionTrace";
 import CopyButton from "./CopyButton";
 
 const presets = [
@@ -12,7 +13,12 @@ const presets = [
   ["Таблица 2 × 2", 2, 0, 2, 1],
 ] as const;
 
-function choose(q: number, d: number, s: number, a: number): [Key, string] {
+function choose(
+  q: number,
+  d: number,
+  s: number,
+  a: number,
+): [PickedTest, string] {
   if (q === 2 || s === 2) {
     if (q === 0 && d === 1)
       return [
@@ -33,6 +39,17 @@ function choose(q: number, d: number, s: number, a: number): [Key, string] {
           "Для линейной связи количественных признаков без влиятельных выбросов подойдёт Пирсон.",
         ]
       : ["pearson", "Для монотонной нелинейной связи рассмотрите Спирмена."];
+  if (a === 2 && !s) {
+    if (d === 1)
+      return [
+        "signs",
+        "При асимметрии разностей сравните направления изменений. Нулевые разности исключаются.",
+      ];
+    return [
+      d === 2 ? "kruskal" : "mann",
+      "Ранговый критерий отвечает на вопрос о распределениях. Если важна именно разность средних, рассмотрите доверительный интервал на основе бутстрэпа.",
+    ];
+  }
   if (d === 2 && s)
     return [
       "kruskal",
@@ -97,14 +114,26 @@ export function Picker() {
           : q === 1
             ? ["Линейность", "Монотонная кривая"]
             : d === 1
-              ? ["Разности нормальны", "Симметрия с выбросами"]
-              : ["Сходные дисперсии", "Разный разброс"]),
+              ? [
+                  "Разности нормальны",
+                  "Симметрия с выбросами",
+                  "Асимметрия разностей",
+                ]
+              : [
+                  "Сходные дисперсии",
+                  "Разный разброс",
+                  "Выраженная асимметрия · сравнить ранги",
+                ]),
     ],
   ];
   return (
     <>
-      <div className="eyebrow">Перед анализом</div>
+      <div className="sector-eyebrow">Перед анализом</div>
       <h1>Подбор критерия за 4 шага</h1>
+      <p className="sector-intro">
+        Начните с исследовательского вопроса. Затем уточните, что измеряли и
+        какие наблюдения связаны между собой.
+      </p>
       <div className="actions">
         {presets.map(([label, ...values]) => (
           <button key={label} onClick={() => set(values)}>
@@ -136,6 +165,12 @@ export function Picker() {
       <section aria-live="polite">
         <h2>{methods[key].name}</h2>
         <p>{backup}</p>
+        <DecisionTrace
+          code={key}
+          scale={questions[2][q === 2 ? 1 : s + 1]}
+          design={questions[1][d + 1]}
+          assumption={questions[3][a + 1]}
+        />
         <Hypothesis code={key} />
         <div className="actions">
           <a href={target.href} className="primary">
@@ -342,8 +377,12 @@ export function Practice() {
   const [tab, set] = useState(0);
   return (
     <>
-      <div className="eyebrow">После анализа</div>
+      <div className="sector-eyebrow">После анализа</div>
       <h1>Практикум</h1>
+      <p className="sector-intro">
+        Составьте вывод по результатам анализа и проверьте, какие утверждения
+        подтверждают данные.
+      </p>
       <Switch
         label="Практикум"
         items={["Собери абзац в диплом", "Мини-тренажёр"]}
