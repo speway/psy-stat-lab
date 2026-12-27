@@ -5,6 +5,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 import { Manrope, PT_Serif } from "next/font/google";
+import { MotionRoot } from "./Motion";
 import SiteHeader from "./SiteHeader";
 import "./globals.css";
 
@@ -74,8 +75,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: `try { document.documentElement.dataset.theme = localStorage.getItem("psy-stat-lab-theme") === "observatory" ? "observatory" : "studio" } catch {}` }} />
       </head>
       <body className={`${manrope.variable} ${ptSerif.variable}`}>
-        <SiteHeader />
-        {children}
+        <MotionRoot>
+          <SiteHeader />
+          {children}
+        </MotionRoot>
         <footer className="site-footer">
           <a className="footer-brand" href="#content" aria-label="К началу страницы">
             <span aria-hidden="true">Σ</span>

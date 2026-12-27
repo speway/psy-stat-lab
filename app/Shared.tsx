@@ -7,6 +7,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { glide, spring } from "./Motion";
 import { glossary } from "./glossary";
 import { lessons, methods, type Key } from "./course";
 
@@ -144,22 +146,25 @@ export function StatTerm({
       >
         {label}
       </button>
-      {open && (
-        <span
-          role="tooltip"
-          id={id}
-          style={{
-            left,
-            top: above ? "auto" : "100%",
-            bottom: above ? "100%" : "auto",
-          }}
-        >
-          <b>Простыми словами</b>
-          {glossary[term][0]}
-          <b>Пример из психологии</b>
-          {glossary[term][1]}
-        </span>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.span
+            {...glide}
+            role="tooltip"
+            id={id}
+            style={{
+              left,
+              top: above ? "auto" : "100%",
+              bottom: above ? "100%" : "auto",
+            }}
+          >
+            <b>Простыми словами</b>
+            {glossary[term][0]}
+            <b>Пример из психологии</b>
+            {glossary[term][1]}
+          </motion.span>
+        )}
+      </AnimatePresence>
     </span>
   );
 }
@@ -175,6 +180,7 @@ export function Switch({
   change: (n: number) => void;
   label: string;
 }) {
+  const indicator = useId();
   return (
     <div role="group" aria-label={label} className="choices">
       {items.map((item, i) => (
@@ -199,6 +205,14 @@ export function Switch({
             change(next);
           }}
         >
+          {i === value && (
+            <motion.span
+              aria-hidden
+              className="active-mark"
+              layoutId={indicator}
+              transition={spring}
+            />
+          )}
           {item}
         </button>
       ))}
@@ -227,28 +241,30 @@ export function Explain({ text }: { text: string }) {
 export function Hypothesis({ code }: { code: Key }) {
   const m = methods[code];
   return (
-    <div className="sheet hypothesis">
-      <div>
-        <b>На человеческом языке</b>
-        <p>
-          <Explain text={m.plain} />
-        </p>
-      </div>
-      <div>
-        <b>Как записать в диплом</b>
-        <p>
-          <strong>H₀</strong> <Explain text={m.h0} />
-        </p>
-        <p>
-          <strong>H₁</strong> <Explain text={m.h1} />
-        </p>
-      </div>
-      <div>
-        <b>Главная ловушка</b>
-        <p>
-          <Explain text={m.trap} />
-        </p>
-      </div>
-    </div>
+    <AnimatePresence initial={false} mode="popLayout">
+      <motion.div key={code} {...glide} className="sheet hypothesis">
+        <div>
+          <b>На человеческом языке</b>
+          <p>
+            <Explain text={m.plain} />
+          </p>
+        </div>
+        <div>
+          <b>Как записать в диплом</b>
+          <p>
+            <strong>H₀</strong> <Explain text={m.h0} />
+          </p>
+          <p>
+            <strong>H₁</strong> <Explain text={m.h1} />
+          </p>
+        </div>
+        <div>
+          <b>Главная ловушка</b>
+          <p>
+            <Explain text={m.trap} />
+          </p>
+        </div>
+      </motion.div>
+    </AnimatePresence>
   );
 }

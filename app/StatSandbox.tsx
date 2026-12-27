@@ -1,5 +1,6 @@
 "use client";
 
+import { DrawPath, Readout } from "./Motion";
 import ScrollRegion from "./ScrollRegion";
 import CopyButton from "./CopyButton";
 import { useEffect, useState, useMemo, useId } from "react";
@@ -204,6 +205,7 @@ export default function StatSandbox({ initialTab = "dual", embedded = false }: {
   const [activeTab, setActiveTab] = useState<Experiment>(initialTab);
   const [group, setGroup] = useState(1);
   const [showResults, setShowResults] = useState(false);
+  const [curveRevision, redraw] = useState(0);
   const [resetNotice, setResetNotice] = useState("");
 
   useEffect(() => {
@@ -235,6 +237,7 @@ export default function StatSandbox({ initialTab = "dual", embedded = false }: {
 
   // Apply preset
   const applyPreset = (preset: ScenarioPreset) => {
+    redraw((revision) => revision + 1);
     setActivePreset(preset);
     setN1(preset.n1);
     setM1(preset.m1);
@@ -723,7 +726,7 @@ NPAR TESTS
                   <label>
                     <div className="slider-title">
                       <span>Генеральное среднее (μ₁)</span>
-                      <strong>{m1}</strong>
+                      <strong><Readout value={m1} digits={1} /></strong>
                     </div>
                     <input
                       type="range"
@@ -737,7 +740,7 @@ NPAR TESTS
                   <label>
                     <div className="slider-title">
                       <span>Разброс / SD (σ₁)</span>
-                      <strong>{sd1}</strong>
+                      <strong><Readout value={sd1} digits={1} /></strong>
                     </div>
                     <input
                       type="range"
@@ -803,7 +806,7 @@ NPAR TESTS
                   <label>
                     <div className="slider-title">
                       <span>Генеральное среднее (μ₂)</span>
-                      <strong>{m2}</strong>
+                      <strong><Readout value={m2} digits={1} /></strong>
                     </div>
                     <input
                       type="range"
@@ -817,7 +820,7 @@ NPAR TESTS
                   <label>
                     <div className="slider-title">
                       <span>Разброс / SD (σ₂)</span>
-                      <strong>{sd2}</strong>
+                      <strong><Readout value={sd2} digits={1} /></strong>
                     </div>
                     <input
                       type="range"
@@ -924,8 +927,8 @@ NPAR TESTS
 
                       return (
                         <>
-                          <path d={pathD1} fill={`url(#grad1-${uniqueId})`} stroke="var(--accent)" strokeWidth="2.5" />
-                          <path d={pathD2} fill={`url(#grad2-${uniqueId})`} stroke="var(--caution)" strokeWidth="2.5" />
+                          <DrawPath key={`pathD1-${curveRevision}`} d={pathD1} fill={`url(#grad1-${uniqueId})`} stroke="var(--accent)" strokeWidth="2.5" />
+                          <DrawPath key={`pathD2-${curveRevision}`} d={pathD2} fill={`url(#grad2-${uniqueId})`} stroke="var(--caution)" strokeWidth="2.5" />
                           {/* Mean tick lines */}
                           <line x1={meanX1} y1="20" x2={meanX1} y2="180" stroke="var(--accent)" strokeWidth="2" strokeDasharray="4 2" />
                           <line x1={meanX2} y1="20" x2={meanX2} y2="180" stroke="var(--caution)" strokeWidth="2" strokeDasharray="4 2" />
@@ -944,7 +947,7 @@ NPAR TESTS
                   {[stats1, stats2].map((stats, index) => (
                     <div key={index} className="boxplot-row" role="img"
                       aria-label={`Группа ${index + 1}. Минимум ${fmt(stats.min, 1)}, первый квартиль ${fmt(stats.q1, 1)}, медиана ${fmt(stats.median, 1)}, третий квартиль ${fmt(stats.q3, 1)}, максимум ${fmt(stats.max, 1)}`}>
-                      <span className="bp-label">Группа {index + 1} · Медиана {fmt(stats.median, 1)}</span>
+                      <span className="bp-label">Группа {index + 1} · Медиана <Readout value={stats.median} digits={1} /></span>
                       <div className="bp-track">
                         <div className="bp-whisker-line" style={{ left: axisPosition(stats.min), width: `${((stats.max - stats.min) / range) * 100}%` }} />
                         <div className={`bp-box bp-box-${index + 1}`} style={{ left: axisPosition(stats.q1), width: `${(stats.iqr / range) * 100}%` }} />
@@ -959,7 +962,7 @@ NPAR TESTS
               <div className="battle-table-card">
                 <div className="battle-header">
                   <span>СРАВНЕНИЕ КРИТЕРИЕВ</span>
-                  <small>Разность средних ΔM = {fmt(testResults.meanDiff)}</small>
+                  <small>Разность средних ΔM = <Readout value={testResults.meanDiff} /></small>
                 </div>
 
                 <ScrollRegion className="battle-table-wrapper" role="region" aria-label="Сравнение критериев">
@@ -981,12 +984,12 @@ NPAR TESTS
                           <strong>t Стьюдента</strong>
                           <small>предполагает σ₁² = σ₂² и нормальность</small>
                         </td>
-                        <td>t = {testResults.isDegenerate ? "—" : fmt(testResults.tStudent)}</td>
+                        <td>t = {testResults.isDegenerate ? "—" : <Readout value={testResults.tStudent} />}</td>
                         <td>{testResults.dfStudent}</td>
                         <td className={testResults.pStudent !== null && testResults.pStudent < 0.05 ? "sig-cell" : ""}>
-                          {testResults.isDegenerate ? "—" : fmtP(testResults.pStudent)}
+                          {testResults.isDegenerate ? "—" : <Readout value={testResults.pStudent} probability />}
                         </td>
-                        <td>Cohen’s d = {testResults.isDegenerate ? "—" : fmt(testResults.cohenD)}</td>
+                        <td>Cohen’s d = {testResults.isDegenerate ? "—" : <Readout value={testResults.cohenD} />}</td>
                         <td>
                           {testResults.isDegenerate ? (
                             <span className="badge badge-warning">Выборка константна (s² = 0)</span>
@@ -1004,10 +1007,10 @@ NPAR TESTS
                           <strong>t Уэлча (Welch’s t)</strong>
                           <small>робастен к неравенству дисперсий</small>
                         </td>
-                        <td>tᵂ = {testResults.isDegenerate ? "—" : fmt(testResults.tWelch)}</td>
+                        <td>tᵂ = {testResults.isDegenerate ? "—" : <Readout value={testResults.tWelch} />}</td>
                         <td>{testResults.isDegenerate ? "—" : fmt(testResults.dfWelch, 1)}</td>
                         <td className={testResults.pWelch !== null && testResults.pWelch < 0.05 ? "sig-cell" : ""}>
-                          {testResults.isDegenerate ? "—" : fmtP(testResults.pWelch)}
+                          {testResults.isDegenerate ? "—" : <Readout value={testResults.pWelch} probability />}
                         </td>
                         <td>Hedges’ g = {testResults.isDegenerate ? "—" : fmt(testResults.hedgesG)}</td>
                         <td>
@@ -1028,7 +1031,7 @@ NPAR TESTS
                         <td>U = {fmt(testResults.uVal, 1)} (Z = {fmt(testResults.zU)})</td>
                         <td>—</td>
                         <td className={testResults.pU < 0.05 ? "sig-cell" : ""}>
-                          {fmtP(testResults.pU)}
+                          <Readout value={testResults.pU} probability />
                         </td>
                         <td>rᵣᵦ = {fmt(testResults.rankBiserial)}</td>
                         <td>
@@ -1046,10 +1049,10 @@ NPAR TESTS
                           <strong>Критерий Ливиня</strong>
                           <small>проверка гипотезы о равенстве дисперсий (H₀: σ₁² = σ₂²)</small>
                         </td>
-                        <td>F = {testResults.isDegenerate ? "—" : fmt(testResults.fLevene)}</td>
+                        <td>F = {testResults.isDegenerate ? "—" : <Readout value={testResults.fLevene} />}</td>
                         <td>1; {n1 + n2 - 2}</td>
                         <td className={testResults.pLevene !== null && testResults.pLevene < 0.05 ? "sig-cell" : ""}>
-                          {testResults.isDegenerate ? "—" : fmtP(testResults.pLevene)}
+                          {testResults.isDegenerate ? "—" : <Readout value={testResults.pLevene} probability />}
                         </td>
                         <td>Отношение s² = {testResults.isDegenerate ? "—" : Number.isFinite(testResults.varRatio) ? `${fmt(testResults.varRatio, 1)}x` : "∞"}</td>
                         <td>
@@ -1127,7 +1130,7 @@ NPAR TESTS
                   <label>
                     <div className="slider-title">
                       <span>Среднее изменение (ΔM = После − До)</span>
-                      <strong>{fmt(pairedMeanDiff, 1)}</strong>
+                      <strong><Readout value={pairedMeanDiff} digits={1} /></strong>
                     </div>
                     <input
                       type="range"
@@ -1143,7 +1146,7 @@ NPAR TESTS
                   <label>
                     <div className="slider-title">
                       <span>Базовый средний уровень (До)</span>
-                      <strong>{fmt(pairedMBase, 0)}</strong>
+                      <strong><Readout value={pairedMBase} digits={0} /></strong>
                     </div>
                     <input
                       type="range"
@@ -1159,7 +1162,7 @@ NPAR TESTS
                   <label>
                     <div className="slider-title">
                       <span>Базовый разброс участников (SD)</span>
-                      <strong>{fmt(pairedSdBase, 0)}</strong>
+                      <strong><Readout value={pairedSdBase} digits={0} /></strong>
                     </div>
                     <input
                       type="range"
@@ -1432,15 +1435,15 @@ NPAR TESTS
                           <strong>Парный t-критерий</strong>
                           <small>вычитает индивидуальные уровни участников</small>
                         </td>
-                        <td>{pairedResults.isDegenerate ? "—" : `t = ${fmt(pairedResults.tVal, 2)}`}</td>
+                        <td>{pairedResults.isDegenerate ? "—" : <>t = <Readout value={pairedResults.tVal} /></>}</td>
                         <td>{pairedResults.df}</td>
-                        <td className="sig-cell">{fmtP(pairedResults.pVal)}</td>
+                        <td className="sig-cell"><Readout value={pairedResults.pVal} probability /></td>
                         <td>
                           {pairedResults.isDegenerate
                             ? `[${fmt(pairedResults.meanDiff)}; ${fmt(pairedResults.meanDiff)}]`
                             : `[${fmt(pairedResults.ciLower, 2)}; ${fmt(pairedResults.ciUpper, 2)}]`}
                         </td>
-                        <td>{pairedResults.isDegenerate ? "—" : `d_z = ${fmt(pairedResults.cohenDz, 2)}`}</td>
+                        <td>{pairedResults.isDegenerate ? "—" : <>d_z = <Readout value={pairedResults.cohenDz} /></>}</td>
                         <td>
                           {pairedResults.isDegenerate ? (
                             <span className="badge badge-warning">Разброс равен 0</span>
@@ -1462,7 +1465,7 @@ NPAR TESTS
                         <td>{pairedResults.independentContrast?.dfIndep ?? "—"}</td>
                         <td>{fmtP(pairedResults.independentContrast?.pIndep)}</td>
                         <td>—</td>
-                        <td>d_av = {fmt(pairedResults.cohenDav, 2)}</td>
+                        <td>d_av = <Readout value={pairedResults.cohenDav} /></td>
                         <td>
                           <span className="badge badge-warning">
                             {pairedResults.independentContrast
@@ -1563,7 +1566,7 @@ NPAR TESTS
                   <label>
                     <div className="slider-title">
                       <span>Величина эффекта (Cohen’s d)</span>
-                      <strong>{fmt(cohenDInput, 2)}</strong>
+                      <strong><Readout value={cohenDInput} /></strong>
                     </div>
                     <input
                       type="range"
@@ -1662,7 +1665,7 @@ NPAR TESTS
                 </div>
 
                 <div className="n-recommendation-box">
-                  <span className="rec-title">ТРЕБУЕМЫЙ ОБЪЁМ ВЫБОРКИ ПРИ d = {fmt(cohenDInput)}:</span>
+                  <span className="rec-title">ТРЕБУЕМЫЙ ОБЪЁМ ВЫБОРКИ ПРИ d = <Readout value={cohenDInput} />:</span>
                   {powerMetrics.n80 !== null && powerMetrics.n90 !== null ? (
                     <div className="rec-stats">
                       <div>
@@ -1739,8 +1742,8 @@ NPAR TESTS
 
                       return (
                         <>
-                          <path d={d1} fill={`url(#powerGrad1-${uniqueId})`} stroke="var(--accent)" strokeWidth="2.5" />
-                          <path d={d2} fill={`url(#powerGrad2-${uniqueId})`} stroke="#267870" strokeWidth="2.5" />
+                          <DrawPath key={`d1-${curveRevision}`} d={d1} fill={`url(#powerGrad1-${uniqueId})`} stroke="var(--accent)" strokeWidth="2.5" />
+                          <DrawPath key={`d2-${curveRevision}`} d={d2} fill={`url(#powerGrad2-${uniqueId})`} stroke="#267870" strokeWidth="2.5" />
                           <line x1={center1} y1="40" x2={center1} y2="200" stroke="var(--accent)" strokeDasharray="3 3" />
                           <line x1={center2} y1="40" x2={center2} y2="200" stroke="#267870" strokeDasharray="3 3" />
                         </>
@@ -2013,7 +2016,7 @@ NPAR TESTS
                     <strong className={corrStats.pPearson < 0.05 ? "sig-val" : ""}>
                       {fmt(corrStats.pearsonR)}
                     </strong>
-                    <small>p {fmtP(corrStats.pPearson)} · R² = {fmt(corrStats.rSquared)}</small>
+                    <small>p <Readout value={corrStats.pPearson} probability /> · R² = <Readout value={corrStats.rSquared} /></small>
                   </div>
 
                   <div className="coeff-item">
@@ -2021,7 +2024,7 @@ NPAR TESTS
                     <strong className={corrStats.pSpearman < 0.05 ? "sig-val" : ""}>
                       {fmt(corrStats.spearmanRho)}
                     </strong>
-                    <small>p {fmtP(corrStats.pSpearman)} (ранговый)</small>
+                    <small>p <Readout value={corrStats.pSpearman} probability /> (ранговый)</small>
                   </div>
 
                   <div className="coeff-item">

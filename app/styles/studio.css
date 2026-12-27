@@ -86,13 +86,13 @@ html[data-theme="observatory"]:root {
   padding: 4px 9px;
 }
 .chrome nav a,
-.chrome dialog > a {
+.chrome .drawer-content > a {
   padding: 10px 8px;
   border-radius: 9px;
   color: var(--muted);
 }
 .chrome nav a:is(:hover, [aria-current]),
-.chrome dialog > a:hover {
+.chrome .drawer-content > a:hover {
   background: var(--soft);
   color: var(--accent);
 }
@@ -110,7 +110,7 @@ html[data-theme="observatory"]:root {
 .chrome dialog::backdrop {
   background: #02061777;
 }
-.chrome dialog > a {
+.chrome .drawer-content > a {
   display: block;
 }
 .chrome dialog button {
@@ -729,4 +729,24 @@ html:root {
 .studio .term [role=tooltip] {
   text-align: left;
   line-height: 1.5;
+}
+
+.chrome nav a, .studio .choices button {
+  position: relative;
+}
+.active-mark {
+  position: absolute;
+  inset: auto 18% 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  pointer-events: none;
+}
+
+.curve > button {
+  display: block;
+  margin-top: 12px;
+}
+.studio {
+  position: relative;
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useSyncExternalStore } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { DrawPath, Readout, glide } from "./Motion";
 import type { Section } from "./navigation";
 import { lessons, levels, methods } from "./course";
 import {
@@ -19,11 +21,9 @@ import ResearchWorkbench from "./ResearchWorkbench";
 import SPSSGuides from "./SPSSGuides";
 import { Picker, Practice } from "./Tools";
 
-function Curve({ compact = false }) {
-  const [outlier, set] = useState(850);
+function distribution(outlier: number) {
   const times = [310, 330, 345, 350, 355, 380, 390, 410, outlier];
   const stats = computeSampleStats(times);
-  const pos = (t: number) => (t - 180) * 0.55;
   const line = Array.from({ length: 221 }, (_, i) => {
     const y = times.reduce(
       (sum, t) => sum + Math.exp(-0.5 * ((i * 4 + 180 - t) / 38) ** 2),
@@ -31,6 +31,101 @@ function Curve({ compact = false }) {
     );
     return (i ? "L" : "M") + 2.2 * i + " " + (144 - y * 19).toFixed(2);
   }).join(" ");
+  return { times, stats, line };
+}
+
+const pos = (t: number) => (t - 180) * 0.55;
+
+function GifDownload() {
+  const [status, setStatus] = useState<"ready" | "saving" | "error">("ready");
+  async function download() {
+    setStatus("saving");
+    try {
+      const encoder = await import("gifenc");
+      const { GIFEncoder, quantize, applyPalette } =
+        "default" in encoder && typeof encoder.GIFEncoder !== "function"
+          ? (encoder.default as typeof encoder)
+          : encoder;
+      const gif = GIFEncoder();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 540;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      if (!ctx) throw new Error("Canvas unavailable");
+      ctx.scale(2, 2);
+      ctx.translate(25, 60);
+      for (let frame = 0; frame < 20; frame++) {
+        const outlier = Math.round(
+          705 - 295 * Math.cos((Math.PI * frame) / 10),
+        );
+        const { times, stats, line } = distribution(outlier);
+        ctx.fillStyle = "white";
+        ctx.fillRect(-25, -60, 540, 270);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 18px Arial";
+        ctx.fillText(
+          "Время реакции · последний ответ " + outlier + " мс",
+          0,
+          -24,
+        );
+        ctx.fillStyle = "#edf2ff";
+        ctx.fill(new Path2D(line + " V144 H0Z"));
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.stroke(new Path2D(line));
+        [stats.mean, stats.median].forEach((value, i) => {
+          ctx.fillStyle = ctx.strokeStyle = i ? "#047857" : "#1d4ed8";
+          ctx.setLineDash(i ? [5, 3] : []);
+          ctx.stroke(new Path2D("M" + pos(value) + " 10V146"));
+          ctx.fillText((i ? "Me = " : "M = ") + fmt(value, 1), i * 160, 191);
+        });
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText("SD = " + fmt(stats.sd, 1), 320, 191);
+        times.forEach((time, i) => {
+          ctx.fillStyle = i === 8 ? "#be123c" : "#475569";
+          ctx.beginPath();
+          ctx.arc(pos(time), 156, i === 8 ? 4 : 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        const { width, height } = canvas;
+        const { data } = ctx.getImageData(0, 0, width, height);
+        const palette = quantize(data, 128);
+        gif.writeFrame(applyPalette(data, palette), width, height, {
+          palette,
+          delay: 120,
+        });
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve()),
+        );
+      }
+      gif.finish();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([new Uint8Array(gif.bytes())], { type: "image/gif" }),
+      );
+      link.download = "reaction-time.gif";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+      setStatus("ready");
+    } catch {
+      setStatus("error");
+    }
+  }
+  return (
+    <button type="button" disabled={status === "saving"} onClick={download}>
+      {status === "saving"
+        ? "Создаём GIF…"
+        : status === "error"
+          ? "Ошибка GIF · Повторить"
+          : "Скачать график (GIF)"}
+    </button>
+  );
+}
+
+function Curve({ compact = false }) {
+  const [outlier, set] = useState(850);
+  const { times, stats, line } = distribution(outlier);
   return (
     <div className="sheet curve">
       <div className="eyebrow">Эксперимент · 9 ответов</div>
@@ -42,7 +137,12 @@ function Curve({ compact = false }) {
       >
         <path d="M0 44H490M0 94H490M0 144H490" stroke="var(--border)" />
         <path d={line + " V144 H0Z"} fill="var(--soft)" />
-        <path d={line} stroke="var(--accent)" fill="none" strokeWidth="2.5" />
+        <DrawPath
+          d={line}
+          stroke="var(--accent)"
+          fill="none"
+          strokeWidth="2.5"
+        />
         {[stats.mean, stats.median].map((t, i) => (
           <path
             key={i}
@@ -63,8 +163,12 @@ function Curve({ compact = false }) {
         ))}
       </svg>
       <div className="pair">
-        <b>Среднее {fmt(stats.mean, 0)}</b>
-        <b>Медиана {stats.median}</b>
+        <b>
+          Среднее <Readout value={stats.mean} digits={0} />
+        </b>
+        <b>
+          Медиана <Readout value={stats.median} digits={0} />
+        </b>
       </div>
       <label>
         Последний ответ <output>{outlier} мс</output>
@@ -76,11 +180,17 @@ function Curve({ compact = false }) {
           onChange={(e) => set(+e.target.value)}
         />
       </label>
+      {compact && (
+        <b>
+          SD <Readout value={stats.sd} /> мс
+        </b>
+      )}
+      <GifDownload />
       {!compact && (
         <p>
-          <StatTerm term="SD" /> {fmt(stats.sd)} мс · <StatTerm term="IQR" />{" "}
-          {fmt(stats.iqr)} мс. Задержка меняет среднее и SD, а центральная
-          половина ряда остаётся на месте.
+          <StatTerm term="SD" /> <Readout value={stats.sd} /> мс ·{" "}
+          <StatTerm term="IQR" /> {fmt(stats.iqr)} мс. Задержка меняет среднее и
+          SD, а центральная половина ряда остаётся на месте.
         </p>
       )}
     </div>
@@ -380,7 +490,11 @@ function Course({
           window.dispatchEvent(new Event("popstate"));
         }}
       />
-      <Topic lesson={current} key={current.id} />
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.div key={current.id} {...glide}>
+          <Topic lesson={current} />
+        </motion.div>
+      </AnimatePresence>
     </>
   );
 }
