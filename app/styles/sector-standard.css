@@ -85,7 +85,7 @@
   --sector-accent: #ff8664;
   --sector-accent-fg: #081224;
   --sector-gold: #46c2d9;
-  --sector-muted: #adc0dc;
+  --sector-muted: #c6d7ef;
   --sector-input: #63799c;
   --sector-border: rgba(148, 185, 240, 0.2);
   --sector-secondary: #192845;
@@ -212,6 +212,7 @@ main[tabindex="-1"]:focus-visible {
   inset: 0;
   z-index: -1;
   background: color-mix(in srgb, var(--sector-card) 92%, transparent);
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
 }
 :root[data-theme="high-contrast"] .sector-header::before {
@@ -292,15 +293,15 @@ main[tabindex="-1"]:focus-visible {
   align-items: center;
   justify-content: center;
   flex: 1;
-  gap: 2px;
+  gap: 6px;
 }
-@media (max-width: 1119px) {
+@media (max-width: 1219px) {
   .sector-nav,
   .sector-desktop-utils {
     display: none !important;
   }
 }
-@media (min-width: 1120px) {
+@media (min-width: 1220px) {
   .sector-burger-btn {
     display: none !important;
   }
@@ -311,8 +312,8 @@ main[tabindex="-1"]:focus-visible {
   align-items: center;
   gap: 6px;
   min-height: 48px;
-  padding-inline: clamp(7px, 0.75vw, 13px);
-  font-size: 0.875rem;
+  padding-inline: clamp(8px, 0.85vw, 14px);
+  font-size: 0.88rem;
   font-weight: 550;
   color: var(--sector-fg);
   background: transparent;
@@ -428,6 +429,7 @@ main[tabindex="-1"]:focus-visible {
   top: var(--sector-header-h);
   z-index: 990;
   background: rgba(8, 16, 32, 0.58);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 .sector-drawer {
@@ -444,7 +446,7 @@ main[tabindex="-1"]:focus-visible {
   border-left: 1px solid var(--sector-border);
   border-top: 1px solid var(--sector-border);
   box-shadow: var(--sector-shadow-hover);
-  padding: 18px 18px 28px;
+  padding: 18px 18px max(28px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -723,7 +725,7 @@ main[tabindex="-1"]:focus-visible {
 .sector-back-top {
   position: fixed;
   right: clamp(12px, 3vw, 24px);
-  bottom: 18px;
+  bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 45;
   width: 48px;
   height: 48px;
