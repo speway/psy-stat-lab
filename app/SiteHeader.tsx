@@ -81,7 +81,7 @@ export default function SiteHeader() {
       "main, body > footer",
     );
     background.forEach((el) => (el.inert = true));
-    const desktop = matchMedia("(min-width:1220px)");
+    const desktop = matchMedia("(min-width:1280px)");
     const close = () => toggle(false);
     desktop.addEventListener("change", close);
     drawer.current?.querySelector("a")?.focus();

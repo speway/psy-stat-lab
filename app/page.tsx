@@ -18,6 +18,7 @@ import { computeSampleStats, fmt } from "./stat-calc";
 import HypothesisTheater from "./HypothesisTheater";
 import DataAnalyzer from "./DataAnalyzer";
 import EffectChiLab from "./EffectChiLab";
+import KnowledgeBase from "./KnowledgeBase";
 import StatSandbox from "./StatSandbox";
 import AdvancedLabs from "./AdvancedLabs";
 import ResearchWorkbench from "./ResearchWorkbench";
@@ -250,6 +251,7 @@ function Home() {
       </nav>
       <div className="sheet actions">
         <h3>Инструменты для курсовой и SPSS</h3>
+        <a href="/library">База знаний: конспект, задачник с данными и определитель ↗</a>
         <a href="/sandbox#analyzer">Анализатор своих данных CSV / Excel ↗</a>
         <a href="/sandbox#effects">Калькулятор χ² (2×2) и переводчик эффектов ↗</a>
         <a href="/guides">Прочитать таблицу SPSS ↗</a>
@@ -527,6 +529,8 @@ export default function StatLab({
         <Home />
       ) : view === "methods" ? (
         <Picker />
+      ) : view === "library" ? (
+        <KnowledgeBase />
       ) : view === "practice" ? (
         <Practice />
       ) : view === "guides" ? (

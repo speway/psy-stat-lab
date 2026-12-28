@@ -220,11 +220,15 @@ main[tabindex="-1"]:focus-visible {
   backdrop-filter: none;
 }
 .sector-container {
-  width: min(1220px, 92%);
+  width: min(1240px, 92%);
   margin-inline: auto;
 }
+.sector-header .sector-container {
+  width: min(1380px, 95%);
+}
 @media (max-width: 700px) {
-  .sector-container {
+  .sector-container,
+  .sector-header .sector-container {
     width: calc(100% - 32px);
   }
 }
@@ -293,15 +297,15 @@ main[tabindex="-1"]:focus-visible {
   align-items: center;
   justify-content: center;
   flex: 1;
-  gap: 6px;
+  gap: 4px;
 }
-@media (max-width: 1219px) {
+@media (max-width: 1279px) {
   .sector-nav,
   .sector-desktop-utils {
     display: none !important;
   }
 }
-@media (min-width: 1220px) {
+@media (min-width: 1280px) {
   .sector-burger-btn {
     display: none !important;
   }
@@ -310,10 +314,10 @@ main[tabindex="-1"]:focus-visible {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 48px;
-  padding-inline: clamp(8px, 0.85vw, 14px);
-  font-size: 0.88rem;
+  padding-inline: clamp(6px, 0.7vw, 12px);
+  font-size: 0.86rem;
   font-weight: 550;
   color: var(--sector-fg);
   background: transparent;
@@ -455,6 +459,11 @@ main[tabindex="-1"]:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
+}
+@media (max-width: 380px) {
+  .sector-drawer-links {
+    grid-template-columns: 1fr;
+  }
 }
 .sector-drawer-links a,
 .sector-drawer-links button {

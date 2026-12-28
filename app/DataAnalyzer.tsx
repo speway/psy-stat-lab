@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   computePairedSampleTests,
   computeSampleStats,
@@ -64,6 +64,26 @@ const PRESETS: Preset[] = [
     rawB: "68, 72, 71, 76, 75, 79, 81, 83, 82, 86, 87, 89, 91, 90, 93, 94",
     note: "Связь продолжительности сна перед зачётом с точностью выполнения корректурной пробы.",
   },
+  {
+    id: "mitina-t4",
+    label: "Задача 4 · Социодрама Морено",
+    mode: "independent",
+    labelA: "Протагонисты (%)",
+    labelB: "Суфлёры (%)",
+    rawA: "75, 30, 25, 10, 30, 20, 50",
+    rawB: "10, 10, 15, 20, 30, 25, 5",
+    note: "Реальные данные из практикума матметодов (Задача 4): малая выборка n = 7 + выброс 75%.",
+  },
+  {
+    id: "mitina-t29",
+    label: "Задача 29 · Локус контроля (УСК)",
+    mode: "paired",
+    labelA: "Инициатор развода",
+    labelB: "Неинициатор развода",
+    rawA: "9, 9, 9, 9, 9, 7.5, 7.5, 8, 8, 8, 8, 8, 8, 8, 7.5, 7.5, 7.5, 7.5, 7.5, 7, 7, 7, 7, 7, 7, 7, 7, 6.5, 6.5, 6.5, 6.5, 6, 5, 2.5",
+    rawB: "8.5, 7.5, 7, 7, 7, 6.5, 6.5, 5, 5, 5, 4, 4, 4, 4, 3.5, 3.5, 3.5, 3.5, 3, 3, 3, 3, 3, 3, 3, 2.5, 2.5, 2, 2, 2, 2, 2, 1.5, 1.5",
+    note: "Реальные данные из практикума (Задача 29, 34 пары): переключите режим «2 независимые» ↔ «Парные», чтобы сравнить SE и t.",
+  },
 ];
 
 function parseNumbers(raw: string): number[] {
@@ -126,6 +146,35 @@ export default function DataAnalyzer() {
   const [excludeOutliers, setExcludeOutliers] = useState(false);
   const [status, setStatus] = useState("");
   const svgRef = useRef<SVGSVGElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("statlab-loaded-task");
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as {
+        title?: string;
+        mode?: Mode;
+        labelA?: string;
+        labelB?: string;
+        rawA?: string;
+        rawB?: string;
+      };
+      sessionStorage.removeItem("statlab-loaded-task");
+      if (parsed.rawA && parsed.rawB && parsed.mode) {
+        queueMicrotask(() => {
+          setMode(parsed.mode!);
+          setLabelA(parsed.labelA || "Группа 1");
+          setLabelB(parsed.labelB || "Группа 2");
+          setRawA(parsed.rawA!);
+          setRawB(parsed.rawB!);
+          setExcludeOutliers(false);
+          setStatus(`Загружены реальные данные практикума: ${parsed.title || "Задача"}.`);
+        });
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   function loadPreset(preset: Preset) {
     setMode(preset.mode);
