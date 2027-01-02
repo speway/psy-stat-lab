@@ -1,4 +1,5 @@
 ﻿import ArrowUpRight from "lucide-react/icons/arrow-up-right";
+import CurrentYear from "./CurrentYear";
 import { navigation } from "./navigation";
 
 const apps = [
@@ -24,7 +25,9 @@ export default function SectorFooter() {
               гипотез и психометрики
             </p>
           </div>
-          <span className="sector-footer-edition">STATLAB / 2026</span>
+          <span className="sector-footer-edition">
+            STATLAB / <CurrentYear />
+          </span>
         </div>
         <div className="sector-footer-grid">
           {["Разделы курса", "Лаборатории"].map((title, i) => (
@@ -98,7 +101,9 @@ export default function SectorFooter() {
           </div>
         </div>
         <div className="sector-footer-bottom">
-          <span>© 2026 СтатЛаб · Психостатистика</span>
+          <span>
+            © <CurrentYear /> СтатЛаб · Психостатистика
+          </span>
           <a href="https://t.me/speway" target="_blank" rel="noreferrer">
             spw · @speway
             <ArrowUpRight aria-hidden="true" />
